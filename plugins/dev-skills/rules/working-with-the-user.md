@@ -10,9 +10,11 @@ agents: [main]
 
 **Judge an option by what it leaves behind:** what the writer gets, and how complex the result is to use, read and keep. How much work it takes to build is not a reason for or against it.
 
-**A call they have to make goes in a message of its own**, and the work waits for it: build nothing that assumes the answer. A question buried in a status report is not asked. Ask before posting to an issue or opening a pull request on their behalf.
+**A call they have to make goes in a message of its own**, and the work waits for it: build nothing that assumes the answer. A question buried in a status report is not asked.
 
-**Inside the work the user agreed, a call about how to do it is yours** when a standard, the product docs or their delegation settles it: make it and report it in one line. Whether to do more, such as a push, a version bump or new scope, stays theirs.
+**Inside the work the user agreed, a call about how to do it is yours** when a standard, the product docs or their delegation settles it: make it and report it in one line.
+
+**A finished change is pushed, with its pull request open.** The branch, the commits, whatever the change needs to be installable such as a version bump, the push and the pull request are the work itself, not calls to put to them; asking about them spends their turn on nothing. An issue filed on their behalf is still theirs to make, and new scope stays theirs.
 
 **A research brief carries the user's question in their words.** Add facts only: no expected answer, and no premise of yours stated as theirs. Say whether the source is the outside world or the codebase, and show them the brief before dispatch when the decision is theirs.
 
