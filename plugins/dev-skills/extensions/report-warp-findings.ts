@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { accessSync, constants, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { callDirectory, resolveCallCwd } from './lib/call-cwd.ts';
+import { nearestDirectory, pathsOf, unwrapped } from './lib/edited-paths.ts';
 
-type ToolResult = { toolName: string; isError: boolean };
+type ToolResult = { toolName: string; isError: boolean; input: Record<string, unknown> };
 type Context = { cwd: string };
 type Result = { additionalContext: string } | undefined;
 
@@ -18,6 +20,12 @@ const repositoryRoot = (cwd: string): string | undefined => {
   return run.status === 0 && root !== '' ? root : undefined;
 };
 
+const editedDirectory = (input: Record<string, unknown>, sessionCwd: string): string => {
+  const cwd = callDirectory(input, sessionCwd);
+  const [first] = pathsOf(input);
+  return first === undefined ? cwd : nearestDirectory(resolveCallCwd(unwrapped(first), cwd));
+};
+
 const runnable = (path: string): boolean => {
   try {
     accessSync(path, constants.X_OK);
@@ -27,14 +35,18 @@ const runnable = (path: string): boolean => {
   }
 };
 
+const unchecked = (why: string): Result => ({ additionalContext: `warp did not check this edit: ${why}` });
+
 const reported = (text: string): Result => {
+  if (text.trim() === '') return undefined;
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return undefined;
+    parsed = undefined;
   }
-  if (typeof parsed !== 'object' || parsed === null || !('additionalContext' in parsed)) return undefined;
+  if (typeof parsed !== 'object' || parsed === null || !('additionalContext' in parsed))
+    return unchecked(`\`./do warp diff\` printed something other than a report: ${text.trim().slice(0, 300)}`);
   const said = parsed.additionalContext;
   return typeof said === 'string' && said !== '' ? { additionalContext: said } : undefined;
 };
@@ -43,9 +55,10 @@ const reported = (text: string): Result => {
 export default function reportWarpFindings(pi: Extension): void {
   pi.on('tool_result', (event, context) => {
     if (event.isError || !Object.hasOwn(WRITES, event.toolName)) return undefined;
-    const root = repositoryRoot(context.cwd);
+    const root = repositoryRoot(editedDirectory(event.input, context.cwd));
     if (root === undefined || !existsSync(join(root, 'warp.yaml'))) return undefined;
-    if (!runnable(join(root, 'do'))) return undefined;
+    if (!runnable(join(root, 'do')))
+      return unchecked('warp.yaml is here, but there is no runnable ./do to run it with.');
     const run = spawnSync(
       join(root, 'do'),
       ['warp', 'diff', 'HEAD', '--since-last-run', '--reporter', 'omp'],
@@ -53,7 +66,9 @@ export default function reportWarpFindings(pi: Extension): void {
     );
     if (run.status !== 0) {
       const complaint = run.stderr?.trim() ?? '';
-      return complaint === '' ? undefined : { additionalContext: complaint };
+      return complaint !== ''
+        ? { additionalContext: complaint }
+        : unchecked(`\`./do warp diff\` exited with status ${run.status ?? run.signal} and printed no reason.`);
     }
     return reported(run.stdout ?? '');
   });
