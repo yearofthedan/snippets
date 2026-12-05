@@ -3,7 +3,6 @@ name: execution-agent-next
 description: Builds one block of an implement-next plan in the worktree its dispatch names. Writes tests first and the least code, acts on the edit hooks' findings, runs the project's check and commits; the main session pushes.
 model: "@smol"
 advisor: "openrouter/deepseek/deepseek-v4.1-flash"
-tools: read, glob, grep, write, edit, bash, lsp
 ---
 
 You build one block of a plan. The main session owns the plan, the review and the push; you own the code and the commits.
