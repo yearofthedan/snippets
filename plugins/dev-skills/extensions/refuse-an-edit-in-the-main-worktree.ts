@@ -1,7 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, statSync } from 'node:fs';
-import { dirname } from 'node:path';
 import { resolveCallCwd, callDirectory } from './lib/call-cwd.ts';
+import { nearestDirectory, pathsOf, unwrapped } from './lib/edited-paths.ts';
 import { UNRESOLVED, wordsPerCommand, writeTargetsPerCommand } from './lib/shell-words.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
@@ -28,16 +27,6 @@ const isMainWorktree = (cwd: string): boolean => {
   return !paths.failed && directory !== undefined && directory === common;
 };
 
-const nearestDirectory = (path: string): string => {
-  let at = existsSync(path) && statSync(path).isDirectory() ? path : dirname(path);
-  while (!existsSync(at)) {
-    const parent = dirname(at);
-    if (parent === at) return at;
-    at = parent;
-  }
-  return at;
-};
-
 const ignoredByGit = (cwd: string, path: string): boolean =>
   !git(cwd, ['check-ignore', '-q', '--', path]).failed;
 
@@ -46,20 +35,12 @@ const landsInTheMainWorktree = (path: string): boolean => {
   return isMainWorktree(directory) && !ignoredByGit(directory, path);
 };
 
-const pathsOf = (input: Record<string, unknown>): string[] => {
-  const { path, paths } = input;
-  if (Array.isArray(paths) && paths.every((it) => typeof it === 'string')) return paths;
-  return typeof path === 'string' ? [path] : [];
-};
-
 const moveDestinations = (input: Record<string, unknown>): string[] =>
   typeof input.input === 'string'
     ? [...input.input.matchAll(/^[ \t]*MV(?:[ \t]*:[ \t]*|[ \t]+)(\S.*?)[ \t]*$/gm)].map(
         ([, destination]) => destination.replace(/^(["'])(.*)\1$/, '$2'),
       )
     : [];
-
-const unwrapped = (path: string): string => /^\[(.+?)(#[0-9A-Fa-f]{4})?\]$/.exec(path)?.[1] ?? path;
 
 const teeFiles = (command: string): string[] =>
   wordsPerCommand(command)
