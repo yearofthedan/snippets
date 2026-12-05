@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import reportWarpFindings, { type Extension } from './report-warp-findings.ts';
 
@@ -40,7 +40,8 @@ const project = ({
   return folder;
 };
 
-const edited = (folder: string) => handler()({ toolName: 'edit', isError: false }, { cwd: folder });
+const edited = (folder: string) =>
+  handler()({ toolName: 'edit', isError: false, input: { path: join(folder, 'a.ts') } }, { cwd: folder });
 
 describe('reporting what an edit crossed', () => {
   it('reports the findings warp printed', () => {
@@ -55,12 +56,12 @@ describe('reporting what an edit crossed', () => {
 
   it('says nothing about a tool that writes no file', () => {
     const folder = project();
-    assert.equal(handler()({ toolName: 'read', isError: false }, { cwd: folder }), undefined);
+    assert.equal(handler()({ toolName: 'read', isError: false, input: { path: join(folder, 'a.ts') } }, { cwd: folder }), undefined);
   });
 
   it('says nothing about an edit that failed', () => {
     const folder = project();
-    assert.equal(handler()({ toolName: 'edit', isError: true }, { cwd: folder }), undefined);
+    assert.equal(handler()({ toolName: 'edit', isError: true, input: { path: join(folder, 'a.ts') } }, { cwd: folder }), undefined);
   });
 
   it('reports what warp could not run over', () => {
@@ -73,8 +74,40 @@ describe('reporting what an edit crossed', () => {
     assert.equal(edited(project({ config: false })), undefined);
   });
 
-  it('says nothing where there is no warp task to run', () => {
-    assert.equal(edited(project({ wrapper: false })), undefined);
+  it('says warp could not run where the project keeps warp.yaml but no runnable ./do', () => {
+    assert.deepEqual(edited(project({ wrapper: false })), {
+      additionalContext: 'warp did not check this edit: warp.yaml is here, but there is no runnable ./do to run it with.',
+    });
+  });
+
+  it('says warp could not run when it fails without saying why', () => {
+    assert.deepEqual(edited(project({ status: 1 })), {
+      additionalContext: 'warp did not check this edit: `./do warp diff` exited with status 1 and printed no reason.',
+    });
+  });
+
+  it('says warp could not run when it prints something other than a report', () => {
+    assert.deepEqual(edited(project({ report: 'command not found: warp' })), {
+      additionalContext: 'warp did not check this edit: `./do warp diff` printed something other than a report: command not found: warp',
+    });
+  });
+
+  it('checks the repository the edited file is in, not the one the session started in', () => {
+    const elsewhere = mkdtempSync(join(tmpdir(), 'session-start-'));
+    const folder = project();
+    assert.deepEqual(
+      handler()({ toolName: 'edit', isError: false, input: { path: join(folder, 'src', 'new', 'a.ts') } }, { cwd: elsewhere }),
+      { additionalContext: 'warp diff HEAD --since-last-run --reporter omp' },
+    );
+  });
+
+  it('reads a path given relative to the session', () => {
+    const elsewhere = mkdtempSync(join(tmpdir(), 'session-start-'));
+    const folder = project();
+    assert.deepEqual(
+      handler()({ toolName: 'write', isError: false, input: { path: relative(elsewhere, join(folder, 'a.ts')) } }, { cwd: elsewhere }),
+      { additionalContext: 'warp diff HEAD --since-last-run --reporter omp' },
+    );
   });
 
   it('says nothing outside a repository', () => {
