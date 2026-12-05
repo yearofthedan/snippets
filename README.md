@@ -95,8 +95,8 @@ Agents the plugin supplies for the task tool:
 - [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one slice from its pull request's
   brief: test first, least code, the project's check, notes kept as it goes, and a stop when the brief does not hold
 - [`execution-agent-next`](./plugins/dev-skills/agents/execution-agent-next.md) — builds one block of an
-  `implement-next` plan in the worktree its dispatch names: the same build, acting on warp's findings, committing and
-  never pushing
+  `implement-next` plan in the worktree its dispatch names: the same build, acting on warp's findings and committing,
+  with the push left to the main session
 
 Extensions run in every omp session, declared in the plugin's [`package.json`](./plugins/dev-skills/package.json):
 
