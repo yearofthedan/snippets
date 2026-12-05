@@ -74,6 +74,9 @@ Skills load when a task calls for them:
   the job and path, every state, waiting and motion, recovery from mistakes, and the keyboard and assistive-tech path
 - [`implement`](./plugins/dev-skills/skills/implement/SKILL.md) — takes a `ready` issue through planned slices, one
   pull request each: probe the open questions, confirm the approach, dispatch the execution agent, review, hand over
+- [`implement-next`](./plugins/dev-skills/skills/implement-next/SKILL.md) — plans a change as a narrative that places
+  each piece in the warp model, cuts it into blocks, and builds each block test first in a worktree of its own,
+  reviewed and pushed straight to `main`
 - [`lessons`](./plugins/dev-skills/skills/lessons/SKILL.md) — captures an incident when the builder stops,
   redirects or undoes the work, a claim is shown wrong, or a refusal is stepped around, and assesses incidents into
   lessons with tripwires that stop them
@@ -91,6 +94,9 @@ Agents the plugin supplies for the task tool:
 
 - [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one slice from its pull request's
   brief: test first, least code, the project's check, notes kept as it goes, and a stop when the brief does not hold
+- [`execution-agent-next`](./plugins/dev-skills/agents/execution-agent-next.md) — builds one block of an
+  `implement-next` plan in the worktree its dispatch names: the same build, acting on warp's findings, committing and
+  never pushing
 
 Extensions run in every omp session, declared in the plugin's [`package.json`](./plugins/dev-skills/package.json):
 
@@ -112,6 +118,9 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   shell call with no `name` that would hold the shell: one that waits for readiness, or a pty with no deadline
 - [`refuse-an-edit-before-an-answer`](./plugins/dev-skills/extensions/refuse-an-edit-before-an-answer.ts) — when
   the builder's latest message ends in a question, refuses the main session's file edits until a reply holds text
+- [`report-warp-findings`](./plugins/dev-skills/extensions/report-warp-findings.ts) — after each edit in a repository
+  that keeps a `warp.yaml`, runs `./do warp diff` in the repository of the edited file and reports what the edit made
+  new or worse, or that warp could not check it
 
 `npm test --prefix plugins/dev-skills` runs the plugin's tests. Each change to the plugin bumps `version` in its
 `package.json` in the same commit: the minor number for a new skill, rule or extension, the patch number for a fix.
