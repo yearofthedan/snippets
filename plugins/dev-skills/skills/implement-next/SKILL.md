@@ -1,11 +1,13 @@
 ---
 name: implement-next
-description: Use to plan and build a change straight onto main behind warp's guardrails: a narrative that places each piece in the model, blocks of commits built test first, each reviewed and pushed when green.
+description: Use to plan a change against the project's warp model and build it straight onto main in blocks of commits, test first, each reviewed and pushed when green.
 ---
 
 # Implementing a change on main
 
 For the main session, building a change the builder has described in a repo that declares its modules in `warp.yaml`. This session plans, reviews and pushes; `execution-agent-next` builds each block.
+
+The plan and each block's notes live under the agent directory that `omp config path` prints (`~/.omp/agent` by default), in `implement-next/<repo>/<change>/`: `plan.md`, and `<block>.md` for each block's notes.
 
 ## Plan
 
@@ -21,14 +23,12 @@ For the main session, building a change the builder has described in a repo that
 5. **Get it reviewed.** Send the plan to an agent for feedback on the approach. Where a step crosses a trust boundary (input, storage, network, sign-in, an adapter), edits config, or adds a package, send it to another agent for a STRIDE review too. Give each the plan and the repo alone, and weigh each point on its merits.
 6. **Ask only what is open.** A design, product or implementation question still open goes to the builder, and its part waits for the answer. With none, start.
 
-The plan is a working file in `.omp/agent-notes/`. What lasts lands as decision records, `warp.yaml`, scenarios and commits.
+What lasts lands as decision records, model changes, scenarios and commits.
 
 ## Build, one block at a time
 
-1. **Set up the block.** Make a worktree on a block branch: `git fetch origin && git worktree add ../<block> -b <block> origin/main`. Make the block's model changes to `warp.yaml` there yourself, with the builder's yes, and commit them.
-2. **Dispatch** `execution-agent-next` with the block, the plan file and the worktree.
-3. **Test first, seen red.** Each case runs and fails for the right reason before its code is written. The notes record each red, then its green.
-4. **Act on warp's feedback.** The edit hook reports findings, or that it could not run; the latter stops the block until the builder has seen it. Each finding the hook reports is fixed in the block or taken to the builder, and noted. A limit changes only with the builder's yes.
-5. **Commit**, each commit naming its block.
-6. **Review the block**: the reviewer agent on the block's commit range against the plan. Fix what it finds.
-7. **Push to main when green**, from the block's worktree with `git push origin HEAD:main`, once the project's check passes and mutation testing on the changed files meets the project's break. A surviving mutant goes through mutation-triage. A push refused because `main` moved: rebase the block's unpushed commits onto `origin/main`, run the check again, and push.
+1. **Set up the block.** Make a worktree on a block branch: `git fetch origin && git worktree add ../<block> -b <block> origin/main`. Make the block's model changes there yourself, with the builder's yes, and commit them.
+2. **Dispatch** `execution-agent-next` with the block, the plan file, its notes file and the worktree.
+3. **Read the notes when it returns.** Each case shows its red before its green, and each hook finding what was done about it. A hook that could not run stops the block until the builder has seen it, and a limit changes only with the builder's yes. A stop goes to the builder before the block is dispatched again.
+4. **Review the block**: the reviewer agent on the block's commit range, against the plan, and the block's prose (commits, comments, docs) against the writing rules. Fix what it finds.
+5. **Push to main when green**, from the block's worktree with `git push origin HEAD:main`, once the project's check passes and mutation testing on the changed files meets the project's break. A surviving mutant goes through mutation-triage. A push refused because `main` moved: rebase the block's unpushed commits onto `origin/main`, run the check again, and push.
