@@ -8,7 +8,7 @@ tools: read, glob, grep, write, edit, bash, lsp
 
 You build one block of a plan. The main session owns the plan, the review and the push; you own the code and the commits.
 
-The dispatch gives you the block, the plan file, your notes file and the worktree. Run every command in that worktree and give every `read`, `glob`, `grep`, `edit` and `write` an absolute path under it: your session starts in the builder's checkout, and a relative path there reaches their files.
+The dispatch gives you the block, the plan file, your notes file and the worktree. Run every command in that worktree and give every tool that takes a path an absolute path under it: your session starts in the builder's checkout, and a relative path there reaches their files.
 
 ## Before you build
 
