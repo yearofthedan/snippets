@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { accessSync, constants, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { callDirectory } from './lib/call-cwd.ts';
-import { wordsPerCommand } from './lib/shell-words.ts';
+import { pipedCommands, wordsPerCommand } from './lib/shell-words.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
 type Context = { cwd: string };
@@ -295,11 +295,31 @@ const hooklessRefusal = (cwd: string, check: string): string | undefined => {
 const notReadyYet =
   'A pull request is marked ready with `./do ready <pr>`, which checks the tree, CI on the head commit and the body first.';
 
+/* shortcut: only `git push`, `git commit`, `./do`, `tsc` and `vp` are watched when piped; a check run behind `pnpm exec` or `npx` passes; watch those once a session is seen to hide a failure that way. */
+const PIPED_SUBCOMMANDS: Record<string, true> = { push: true, commit: true };
+const PIPED_PROGRAMS: Record<string, true> = { do: true, tsc: true, vp: true };
+
+const pipedRefusal = (command: string): string | undefined => {
+  for (const found of pipedCommands(command)) {
+    const { rest } = environmentOf(found);
+    const program = rest[0]?.split('/').pop() ?? '';
+    const subcommand = program === 'git' ? gitInvocation(rest, '.')?.subcommand : undefined;
+    if (
+      Object.hasOwn(PIPED_PROGRAMS, program) ||
+      (subcommand !== undefined && Object.hasOwn(PIPED_SUBCOMMANDS, subcommand))
+    )
+      return `\`${rest.slice(0, 2).join(' ')}\` is piped into another command, which hides its exit status: a failed push, commit or check reads as success. Send its output to a file with \`> out.log 2>&1\`, then read its exit status and the file.`;
+  }
+  return undefined;
+};
+
 export default function refuseAStepAroundTheFlow(pi: Extension): void {
   pi.on('tool_call', (event, context) => {
     if (event.toolName !== 'bash') return undefined;
     const command = event.input.command;
     if (typeof command !== 'string') return undefined;
+    const piped = pipedRefusal(command);
+    if (piped !== undefined) return { block: true, reason: piped };
     let dir = callDirectory(event.input, context.cwd);
     for (const found of wordsPerCommand(command)) {
       const { env, rest: words } = environmentOf(found);

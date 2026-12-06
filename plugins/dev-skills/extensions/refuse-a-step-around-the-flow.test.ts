@@ -442,6 +442,30 @@ describe('the tooling gates', () => {
   });
 });
 
+describe('a push, a commit or a check piped into another command', () => {
+  for (const command of [
+    'git push origin HEAD:main 2>&1 | tail -2',
+    'git -C . commit -m "72: a change" | cat',
+    './do check | tail -20',
+    'tsc --noEmit | grep error',
+    'CI=1 vp lint | jq .',
+  ])
+    it(`refuses ${command}`, () => {
+      assert.ok(reasonFor(command, repository()).includes('exit status'));
+    });
+
+  for (const command of [
+    'git push origin HEAD:main > out.log 2>&1',
+    './do check > out.log 2>&1; tail -20 out.log',
+    'git log --oneline | head -5',
+    'git status || echo no',
+    'echo done | tee out.log',
+  ])
+    it(`passes ${command}`, () => {
+      assert.equal(refused(command, repository()), false);
+    });
+});
+
 describe('a tool call', () => {
   it('passes when it is not bash', () => {
     assert.equal(handler()({ toolName: 'read', input: {} }, { cwd: repository() }), undefined);

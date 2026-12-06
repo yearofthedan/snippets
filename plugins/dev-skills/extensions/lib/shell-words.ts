@@ -1,4 +1,4 @@
-type Command = { words: string[]; targets: string[] };
+type Command = { words: string[]; targets: string[]; pipesOut: boolean };
 type Heredoc = { word: string; tabs: boolean };
 
 /* shortcut: a target or a file argument holding `$` or a backtick is neither refused nor followed,
@@ -8,7 +8,7 @@ export const UNRESOLVED = /[`$]/;
 const commandsIn = (line: string): Command[] => {
   const commands: Command[] = [];
   const heredocs: Heredoc[] = [];
-  let command: Command = { words: [], targets: [] };
+  let command: Command = { words: [], targets: [], pipesOut: false };
   let word = '';
   let quote = '';
   let dropped = false;
@@ -26,7 +26,7 @@ const commandsIn = (line: string): Command[] => {
   const endCommand = () => {
     endWord();
     commands.push(command);
-    command = { words: [], targets: [] };
+    command = { words: [], targets: [], pipesOut: false };
     dropped = false;
     target = false;
     processSubstitution = false;
@@ -117,6 +117,8 @@ const commandsIn = (line: string): Command[] => {
       target = operator.writes;
       processSubstitution = line[operator.at] === '(';
     } else if (character === '&' || character === '|' || character === ';') {
+      if (character === '|' && line[index - 1] !== '|' && line[index + 1] !== '|')
+        command.pipesOut = true;
       endCommand();
     } else if (character === '\\' && line[index + 1] === '\n') {
       endWord();
@@ -151,3 +153,11 @@ export const writeTargetsPerCommand = (line: string): string[][] =>
   commandsIn(line)
     .map(({ targets }) => targets)
     .filter((targets) => targets.length > 0);
+
+export const commandsOf = (line: string): Command[] =>
+  commandsIn(line).filter(({ words, targets }) => words.length > 0 || targets.length > 0);
+
+export const pipedCommands = (line: string): string[][] =>
+  commandsIn(line)
+    .filter(({ pipesOut, words }) => pipesOut && words.length > 0)
+    .map(({ words }) => words);
