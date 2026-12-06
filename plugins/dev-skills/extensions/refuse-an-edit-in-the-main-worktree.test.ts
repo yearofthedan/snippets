@@ -344,3 +344,50 @@ describe('a shell write', () => {
     });
   }
 });
+
+describe('an in-place editor and a cd', () => {
+  const session = { cwd: main, agent: subagent };
+
+  for (const command of [
+    'sd old new notes.txt',
+    "sed -i 's/old/new/' notes.txt",
+    "sed -i.bak 's/old/new/' notes.txt",
+    "sed -i '' 's/old/new/' notes.txt",
+    "sed -n -e 's/old/new/p' -i notes.txt",
+    "perl -pi -e 's/old/new/' notes.txt",
+    'cd . && sd old new notes.txt',
+  ])
+    it(`refuses ${command} on a file in the main worktree`, () => {
+      assert.ok(reasonFor(aShellWrite(command, main), session).includes(join(main, 'notes.txt')));
+    });
+
+  for (const command of [
+    "sed 's/old/new/' notes.txt",
+    "sed -n '1p' notes.txt",
+    "perl -ne 'print' notes.txt",
+    'sd old new < notes.txt',
+  ])
+    it(`passes ${command}, which edits no file`, () => {
+      assert.equal(refused(aShellWrite(command, main), session), false);
+    });
+
+  it('passes an in-place edit in the linked worktree', () => {
+    assert.equal(
+      refused(aShellWrite('sd old new notes.txt', linked), { cwd: linked, agent: subagent }),
+      false,
+    );
+  });
+
+  it('reads a relative target against the directory a cd moved to', () => {
+    assert.equal(
+      refused(aShellWrite(`cd ${linked} && echo hi > notes.txt`, main), session),
+      false,
+    );
+    assert.ok(
+      reasonFor(aShellWrite(`cd ${main} && echo hi > notes.txt`, linked), {
+        cwd: linked,
+        agent: subagent,
+      }).includes(join(main, 'notes.txt')),
+    );
+  });
+});
