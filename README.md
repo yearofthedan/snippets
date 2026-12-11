@@ -32,7 +32,7 @@ transcripts on this machine. The transcripts and everything extracted from them 
 
 ### [harness](./harness)
 Runs each agent change in its own container, with a private checkout and one revocable model token, and pushes only
-what the host has verified on current `main`. `./do harness-setup` builds its images and links the `h` launcher.
+what the host has verified on current `main`. `./do harness-setup` builds its images and links the `harness` launcher.
 
 ### [dev-skills](./plugins/dev-skills)
 A plugin of development rules and skills, published from this repo's marketplace
