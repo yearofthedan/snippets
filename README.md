@@ -30,6 +30,10 @@ transcripts on this machine. The transcripts and everything extracted from them 
   original note; [`compare.py`](./omp-notes/compare.py) lines runs up side by side
 - [`briefs/`](./omp-notes/briefs) — narrow reviewer briefs tested with the replay
 
+### [harness](./harness)
+Runs each agent change in its own container, with a private checkout and one revocable model token, and pushes only
+what the host has verified on current `main`. `./do harness-setup` builds its images and links the `h` launcher.
+
 ### [dev-skills](./plugins/dev-skills)
 A plugin of development rules and skills, published from this repo's marketplace
 ([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
