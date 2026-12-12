@@ -29,7 +29,7 @@ Use the project's place for each kind. Where it has none, ask before creating on
 | A rule that must hold on every turn | The project's agent rules |
 | What the product is for, and the principles that decide calls | The product doc |
 | The shape of the system: its parts, boundaries and constraints | The architecture doc |
-| Why an architecture decision was made | A decision record (writing-adrs) |
+| Why a technical choice was made | A decision record (writing-adrs) |
 | A convention a change has to satisfy | A standard, one page per subject. It states the rule; a check that enforces it names the standard, not the other way round |
 | How an agent does a repeated job | A skill |
 | How something tricky works | An explainer, linked from the code or doc it explains |

@@ -39,7 +39,7 @@ Before a slice's first commit, send the builder one message with each class belo
 | --- | --- |
 | Tooling | Existing scripts, skills and tools that cover part of it; any dependency you chose not to add |
 | Architecture | Any change to the architecture doc |
-| Decision records | How it follows each one touched. A challenge names the record, what this slice shows it missed and what you would decide; a yes adds a superseding record (writing-adrs) to the plan, ahead of the slice that depends on it |
+| Decision records | How it follows each one touched. A challenge names the Holds while line that is false or the new option, and what you would decide; a yes adds the record's reassessment (writing-adrs) to the plan, ahead of the slice that depends on it |
 | Reading the issue | Any criterion with more than one reading, and yours |
 | Scope | Anything beyond the slice, including changed or removed behaviour |
 | Domain terms | Each glossary term used, added or carried forward, its meaning and how code uses it |
