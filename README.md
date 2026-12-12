@@ -89,8 +89,8 @@ Skills load when a task calls for them:
 - [`weighing-options`](./plugins/dev-skills/skills/weighing-options/SKILL.md) — puts options to the user on what
   each leaves behind: a wide search before any judging, only the options that lead somewhere different, one line each
   on the consequence that decides it, and a recommendation that cites a consequence other than cost
-- [`writing-adrs`](./plugins/dev-skills/skills/writing-adrs/SKILL.md) — decides whether a decision needs a record,
-  and writes or supersedes one
+- [`writing-adrs`](./plugins/dev-skills/skills/writing-adrs/SKILL.md) — decides whether a technical choice needs a
+  record, and writes or reassesses one
 - [`writing-docs`](./plugins/dev-skills/skills/writing-docs/SKILL.md) — how a doc page opens, which kind of doc
   content belongs in, and keeping a page on one subject
 
