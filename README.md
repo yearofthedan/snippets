@@ -87,8 +87,8 @@ Skills load when a task calls for them:
 - [`mutation-triage`](./plugins/dev-skills/skills/mutation-triage/SKILL.md) — classifies surviving Stryker mutants
   and removes dead branches, records noise, or writes the tests that kill them
 - [`weighing-options`](./plugins/dev-skills/skills/weighing-options/SKILL.md) — puts options to the user on what
-  each leaves behind: the goal first, every option and variant, the same rows for each, and a recommendation that
-  cites a row other than cost
+  each leaves behind: a wide search before any judging, only the options that lead somewhere different, one line each
+  on the consequence that decides it, and a recommendation that cites a consequence other than cost
 - [`writing-adrs`](./plugins/dev-skills/skills/writing-adrs/SKILL.md) — decides whether a decision needs a record,
   and writes or supersedes one
 - [`writing-docs`](./plugins/dev-skills/skills/writing-docs/SKILL.md) — how a doc page opens, which kind of doc
