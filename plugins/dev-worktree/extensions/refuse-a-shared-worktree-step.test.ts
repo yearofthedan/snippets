@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { basename, dirname } from 'node:path';
 import { describe, it } from 'node:test';
-import { bashCalls } from './fixtures/bash-calls.ts';
-import { repository, repositoryToSwitchIn } from './fixtures/repository.ts';
+import { bashCalls } from '../../dev-skills/extensions/fixtures/bash-calls.ts';
+import { repository, repositoryToSwitchIn } from '../../dev-skills/extensions/fixtures/repository.ts';
 import refuseASharedWorktreeStep from './refuse-a-shared-worktree-step.ts';
 
 const { handler, refused, reasonFor } = bashCalls(refuseASharedWorktreeStep);
