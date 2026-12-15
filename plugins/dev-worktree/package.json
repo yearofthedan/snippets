@@ -1,0 +1,15 @@
+{
+  "name": "dev-worktree",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "omp": {
+    "extensions": [
+      "./extensions/refuse-an-edit-in-the-main-worktree.ts",
+      "./extensions/refuse-a-shared-worktree-step.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test 'extensions/*.test.ts'"
+  }
+}

@@ -35,19 +35,7 @@ Runs each agent change in its own container, with a private checkout and one rev
 what the host has verified on current `main`. `./do harness-setup` builds its images and links the `harness` launcher.
 
 ### [dev-skills](./plugins/dev-skills)
-A plugin of development rules and skills, published from this repo's marketplace
-([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
-
-`./do setup` sets up the harness on a machine: it installs Ponytail and dev-skills into omp, or, where they are
-installed, refreshes their marketplaces and upgrades whichever is behind. `./do` alone lists the tasks. Without a
-clone:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/setup | sh
-```
-
-Run it again to update. After it installs or upgrades anything, start a new omp session: hooks and extensions load
-only at session start.
+A plugin of development rules and skills.
 
 Rules load into every omp session. A repo replaces one with a file of the same name in its own
 `.omp/rules/`.
@@ -77,9 +65,7 @@ Skills load when a task calls for them:
 - [`designing-ux`](./plugins/dev-skills/skills/designing-ux/SKILL.md) — works out and shows the user's experience:
   the job and path, every state, waiting and motion, recovery from mistakes, and the keyboard and assistive-tech path
 - [`implement`](./plugins/dev-skills/skills/implement/SKILL.md) — plans a change against the warp model and builds
-  it in blocks, test first, landing each as `landing-a-block` says
-- [`landing-a-block`](./plugins/dev-skills/skills/landing-a-block/SKILL.md) — builds each block in a worktree cut
-  from `origin/main` and pushes it to `main`
+  it in blocks, test first, landing each as the installed `landing-a-block` skill says
 - [`lessons`](./plugins/dev-skills/skills/lessons/SKILL.md) — captures an incident when the builder stops,
   redirects or undoes the work, a claim is shown wrong, or a refusal is stepped around, and assesses incidents into
   lessons with tripwires that stop them
@@ -105,17 +91,12 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   it replies. The reminder goes in the request only, after everything else, so the saved session never holds it and
   the cached prefix is unchanged. At session start, it says when incidents are waiting to be assessed. The record
   stays on the machine, in `lessons/` under the agent directory.
-- [`refuse-an-edit-in-the-main-worktree`](./plugins/dev-skills/extensions/refuse-an-edit-in-the-main-worktree.ts) —
-  refuses an edit, write or shell write (a redirect, `tee`, `sd`, `sed -i`, `perl -i`, read against the directory a `cd` moved to) from any session to a tracked file in the main worktree, which the builder and other
-  sessions share
 - [`refuse-a-skipped-check`](./plugins/dev-skills/extensions/refuse-a-skipped-check.ts) — refuses a commit that
   skips or lacks the pre-commit hook, a push that skips the pre-push hook, and a push, commit or check task piped
   into another command, which hides its exit status. Which pushes a repo accepts is its own pre-push hook's call.
   Where `./do` has a `ready` task, `gh pr ready` goes through it.
 - [`refuse-an-overwrite-of-uncommitted-work`](./plugins/dev-skills/extensions/refuse-an-overwrite-of-uncommitted-work.ts)
   — refuses a restore or checkout over uncommitted work
-- [`refuse-a-shared-worktree-step`](./plugins/dev-skills/extensions/refuse-a-shared-worktree-step.ts) — refuses a
-  branch switch in the main worktree and a worktree started from local `main`
 - [`refuse-a-direct-add`](./plugins/dev-skills/extensions/refuse-a-direct-add.ts) — where `./do` has an `add` task,
   refuses adding a dependency or running a package any other way
 - [`refuse-a-server-in-the-shell`](./plugins/dev-skills/extensions/refuse-a-server-in-the-shell.ts) — refuses a
@@ -126,9 +107,37 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   that keeps a `warp.yaml`, runs `./do warp diff` in the repository of the edited file and reports what the edit made
   new or worse, or that warp could not check it
 
-`npm test --prefix plugins/dev-skills` runs the plugin's tests. Each change to the plugin bumps `version` in its
-`package.json` in the same commit: the minor number for a new skill, rule or extension, the patch number for a fix.
-[`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) reminds an agent editing the plugin.
+### [dev-worktree](./plugins/dev-worktree)
+A plugin for a checkout that several sessions share through worktrees.
+
+- [`landing-a-block`](./plugins/dev-worktree/skills/landing-a-block/SKILL.md) — builds each block in a worktree cut
+  from `origin/main` and pushes it to `main`
+
+Extensions, declared in the plugin's [`package.json`](./plugins/dev-worktree/package.json):
+
+- [`refuse-an-edit-in-the-main-worktree`](./plugins/dev-worktree/extensions/refuse-an-edit-in-the-main-worktree.ts) —
+  refuses an edit, write or shell write (a redirect, `tee`, `sd`, `sed -i`, `perl -i`) to a tracked file in the main
+  worktree, which sessions share. A path after a `cd` counts from where the `cd` went.
+- [`refuse-a-shared-worktree-step`](./plugins/dev-worktree/extensions/refuse-a-shared-worktree-step.ts) — refuses a
+  branch switch in the main worktree and a worktree started from local `main`
+
+### Installing, testing and versioning the plugins
+The plugins are published from this repo's marketplace
+([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
+
+`./do setup` sets up the harness on a machine: it installs Ponytail, dev-skills and dev-worktree into omp, or, where
+they are installed, refreshes their marketplaces and upgrades whichever is behind. `./do` alone lists the tasks.
+Without a clone:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/setup | sh
+```
+
+Run it again to update. After it installs or upgrades anything, start a new omp session: hooks and extensions load
+only at session start.
+
+`npm test --prefix plugins/<plugin>` runs a plugin's tests. Each change to a plugin bumps its `version` in the same
+commit, as [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) says.
 
 ## Licence
 
