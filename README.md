@@ -76,11 +76,10 @@ Skills load when a task calls for them:
 
 - [`designing-ux`](./plugins/dev-skills/skills/designing-ux/SKILL.md) — works out and shows the user's experience:
   the job and path, every state, waiting and motion, recovery from mistakes, and the keyboard and assistive-tech path
-- [`implement`](./plugins/dev-skills/skills/implement/SKILL.md) — takes a `ready` issue through planned slices, one
-  pull request each: probe the open questions, confirm the approach, dispatch the execution agent, review, hand over
-- [`implement-next`](./plugins/dev-skills/skills/implement-next/SKILL.md) — plans a change as a narrative that places
-  each piece in the warp model, cuts it into blocks, and builds each block test first in a worktree of its own,
-  reviewed and pushed straight to `main`
+- [`implement`](./plugins/dev-skills/skills/implement/SKILL.md) — plans a change against the warp model and builds
+  it in blocks, test first, landing each as `landing-a-block` says
+- [`landing-a-block`](./plugins/dev-skills/skills/landing-a-block/SKILL.md) — builds each block in a worktree cut
+  from `origin/main` and pushes it to `main`
 - [`lessons`](./plugins/dev-skills/skills/lessons/SKILL.md) — captures an incident when the builder stops,
   redirects or undoes the work, a claim is shown wrong, or a refusal is stepped around, and assesses incidents into
   lessons with tripwires that stop them
@@ -96,11 +95,8 @@ Skills load when a task calls for them:
 
 Agents the plugin supplies for the task tool:
 
-- [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one slice from its pull request's
-  brief: test first, least code, the project's check, notes kept as it goes, and a stop when the brief does not hold
-- [`execution-agent-next`](./plugins/dev-skills/agents/execution-agent-next.md) — builds one block of an
-  `implement-next` plan in the worktree its dispatch names: the same build, acting on the edit hooks' findings and
-  committing, with the push left to the main session
+- [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one block of an `implement` plan,
+  test first, in the directory its dispatch names, and commits it
 
 Extensions run in every omp session, declared in the plugin's [`package.json`](./plugins/dev-skills/package.json):
 
