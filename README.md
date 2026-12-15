@@ -112,10 +112,13 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
 - [`refuse-an-edit-in-the-main-worktree`](./plugins/dev-skills/extensions/refuse-an-edit-in-the-main-worktree.ts) —
   refuses an edit, write or shell write (a redirect, `tee`, `sd`, `sed -i`, `perl -i`, read against the directory a `cd` moved to) from any session to a tracked file in the main worktree, which the builder and other
   sessions share
-- [`refuse-a-step-around-the-flow`](./plugins/dev-skills/extensions/refuse-a-step-around-the-flow.ts) — refuses a
-  branch switch in the main worktree, a restore or checkout over uncommitted work, a commit that skips or lacks the
-  pre-commit hook, a push that skips the pre-push hook, and a push, commit or check task piped into another command,
-  which hides its exit status. Which pushes a repo accepts is its own pre-push hook's call. Where `./do` has a `ready` task, `gh pr ready` goes through it.
+- [`refuse-a-skipped-check`](./plugins/dev-skills/extensions/refuse-a-skipped-check.ts) — refuses a restore or
+  checkout over uncommitted work, a commit that skips or lacks the pre-commit hook, a push that skips the pre-push
+  hook, and a push, commit or check task piped into another command, which hides its exit status. Which pushes a repo
+  accepts is its own pre-push hook's call.
+- [`refuse-a-shared-worktree-step`](./plugins/dev-skills/extensions/refuse-a-shared-worktree-step.ts) — refuses a
+  branch switch in the main worktree and a worktree started from local `main`. Where `./do` has a `ready` task,
+  `gh pr ready` goes through it.
 - [`refuse-a-direct-add`](./plugins/dev-skills/extensions/refuse-a-direct-add.ts) — where `./do` has an `add` task,
   refuses adding a dependency or running a package any other way
 - [`refuse-a-server-in-the-shell`](./plugins/dev-skills/extensions/refuse-a-server-in-the-shell.ts) — refuses a
