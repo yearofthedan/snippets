@@ -7,6 +7,11 @@
       "name": "dev-skills",
       "description": "Development rules and skills: writing, assertions, comments, ADRs, docs, mutation triage",
       "source": "./plugins/dev-skills"
+    },
+    {
+      "name": "dev-worktree",
+      "description": "Worktree workflow for a shared checkout: landing work from worktrees, and refusing edits and branch switches in the main worktree",
+      "source": "./plugins/dev-worktree"
     }
   ]
 }

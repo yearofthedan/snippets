@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { callDirectory, resolveCallCwd } from '../../extensions/lib/call-cwd.ts';
-import { wordsPerCommand } from '../../extensions/lib/shell-words.ts';
-import refuseADirectAdd from '../../extensions/refuse-a-direct-add.ts';
-import refuseAnEditInTheMainWorktree from '../../extensions/refuse-an-edit-in-the-main-worktree.ts';
-import refuseAServerInTheShell from '../../extensions/refuse-a-server-in-the-shell.ts';
+import { callDirectory, resolveCallCwd } from '../../../plugins/dev-skills/extensions/lib/call-cwd.ts';
+import { wordsPerCommand } from '../../../plugins/dev-skills/extensions/lib/shell-words.ts';
+import refuseADirectAdd from '../../../plugins/dev-skills/extensions/refuse-a-direct-add.ts';
+import refuseAnEditInTheMainWorktree from '../../../plugins/dev-worktree/extensions/refuse-an-edit-in-the-main-worktree.ts';
+import refuseAServerInTheShell from '../../../plugins/dev-skills/extensions/refuse-a-server-in-the-shell.ts';
 
 export type Call = { tool: string; command: string; args: Record<string, unknown> };
 export type Outcome = 'ok' | 'error' | 'blocked' | 'none';

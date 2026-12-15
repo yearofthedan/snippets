@@ -1,5 +1,5 @@
 #!/bin/sh
-# help: Install Ponytail and dev-skills into omp, or upgrade whichever is behind.
+# help: Install Ponytail, dev-skills and dev-worktree into omp, or upgrade whichever is behind.
 set -eu
 
 if ! command -v omp >/dev/null 2>&1; then
@@ -9,16 +9,19 @@ fi
 
 changed=
 
-plugin() {
+marketplace() {
   name=$1
-  id=$2
-  marketplace=$3
-  source=$4
+  source=$2
   if omp plugin marketplace list | grep -qF "$source"; then
-    omp plugin marketplace update "$marketplace"
+    omp plugin marketplace update "$name"
   else
     omp plugin marketplace add "$source"
   fi
+}
+
+plugin() {
+  name=$1
+  id=$2
   if ! omp plugin list --json | grep -qF "\"$id\""; then
     omp plugin install "$id"
     echo "Installed $name."
@@ -35,8 +38,11 @@ plugin() {
   changed=1
 }
 
-plugin Ponytail ponytail@ponytail ponytail DietrichGebert/ponytail
-plugin dev-skills dev-skills@snippets snippets yearofthedan/snippets
+marketplace ponytail DietrichGebert/ponytail
+marketplace snippets yearofthedan/snippets
+plugin Ponytail ponytail@ponytail
+plugin dev-skills dev-skills@snippets
+plugin dev-worktree dev-worktree@snippets
 if [ -n "$changed" ]; then
   echo "Start a new OMP session to load the changes."
 fi
