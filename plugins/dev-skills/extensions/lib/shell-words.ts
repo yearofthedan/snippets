@@ -161,3 +161,27 @@ export const pipedCommands = (line: string): string[][] =>
   commandsIn(line)
     .filter(({ pipesOut, words }) => pipesOut && words.length > 0)
     .map(({ words }) => words);
+
+const RUNS_ANOTHER_COMMAND: Record<string, true> = {
+  env: true,
+  command: true,
+  builtin: true,
+  exec: true,
+};
+
+export const environmentOf = (words: string[]): { env: Record<string, string>; rest: string[] } => {
+  const env: Record<string, string> = {};
+  let start = 0;
+  while (start < words.length) {
+    const program = words[start]?.split('/').pop() ?? '';
+    if (Object.hasOwn(RUNS_ANOTHER_COMMAND, program)) {
+      start += 1;
+      continue;
+    }
+    const assignment = /^([A-Za-z_]\w*)=(.*)$/s.exec(words[start] ?? '');
+    if (assignment === null) break;
+    env[assignment[1] ?? ''] = assignment[2] ?? '';
+    start += 1;
+  }
+  return { env, rest: words.slice(start) };
+};
