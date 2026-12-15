@@ -12,6 +12,11 @@
       "name": "dev-worktree",
       "description": "Worktree workflow for a shared checkout: landing work from worktrees, and refusing edits and branch switches in the main worktree",
       "source": "./plugins/dev-worktree"
+    },
+    {
+      "name": "dev-mainline",
+      "description": "Mainline workflow for a checkout that holds one change: landing work as commits on the checkout's branch",
+      "source": "./plugins/dev-mainline"
     }
   ]
 }

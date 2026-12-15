@@ -1,0 +1,6 @@
+{
+  "name": "dev-mainline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module"
+}
