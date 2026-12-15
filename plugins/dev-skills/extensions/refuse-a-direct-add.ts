@@ -1,7 +1,7 @@
-import { spawnSync } from 'node:child_process';
-import { accessSync, constants, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { callDirectory } from './lib/call-cwd.ts';
+import { git, hasDoTask, repositoryRoot } from './lib/git-call.ts';
 import { wordsPerCommand } from './lib/shell-words.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
@@ -37,30 +37,6 @@ const OPTIONS_THAT_TAKE_A_VALUE: Record<string, true> = {
   '-F': true,
   '--filter': true,
 };
-
-const git = (cwd: string, args: string[]): { failed: boolean; out: string } => {
-  const result = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
-  return { failed: result.status !== 0, out: result.stdout ?? '' };
-};
-
-const executable = (path: string): boolean => {
-  try {
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const repositoryRoot = (cwd: string): string | undefined => {
-  const root = git(cwd, ['rev-parse', '--show-toplevel']);
-  const at = root.out.trim();
-  return root.failed || at === '' ? undefined : at;
-};
-
-/* shortcut: the gate reads working-title's `./do` wrapper and `scripts/` task layout; read another layout if a repo with a different task runner adopts this extension. */
-const hasDoTask = (root: string, task: string): boolean =>
-  executable(join(root, 'do')) && executable(join(root, 'scripts', task));
 
 const manifestMatchesHead = (cwd: string): boolean => {
   const status = git(cwd, ['status', '--porcelain', '--', '*package.json']);

@@ -32,7 +32,7 @@ export const repositoryRoot = (cwd: string): string | undefined => {
   return root.failed || at === '' ? undefined : at;
 };
 
-/* shortcut: the gate reads working-title's `./do` wrapper and `scripts/` task layout; read another layout if a repo with a different task runner adopts this extension. */
+/* shortcut: the gate reads the `./do` wrapper and `scripts/<task>` layout; read another layout when a repo with a different task runner adopts these hooks. */
 export const hasDoTask = (root: string, task: string): boolean =>
   executable(join(root, 'do')) && executable(join(root, 'scripts', task));
 
