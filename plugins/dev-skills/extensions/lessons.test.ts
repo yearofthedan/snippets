@@ -58,7 +58,7 @@ describe('the capture note', () => {
 
 describe('the assess reminder', () => {
   const now = new Date('2026-10-25T12:00:00Z');
-  const inbox = (...dates: string[]) => dates.map((date) => `## ${date} · working-title · #1\n- what happened\n`).join('\n');
+  const inbox = (...dates: string[]) => dates.map((date) => `## ${date} · some-repo · #1\n- what happened\n`).join('\n');
 
   it('stays quiet below both thresholds', () => {
     assert.equal(inboxReminder(inbox('2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23'), now), undefined);
