@@ -1,7 +1,6 @@
-import { resolve } from 'node:path';
-import { callDirectory } from './lib/call-cwd.ts';
-import { environmentOf, git, gitInvocation, hasDoTask, repositoryRoot } from './lib/git-call.ts';
-import { wordsPerCommand } from './lib/shell-words.ts';
+import { callDirectory, commandsInTheirDirectory } from './lib/call-cwd.ts';
+import { gitInvocation } from './lib/git-command.ts';
+import { git, isMainWorktree } from './lib/repository.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
 type Context = { cwd: string };
@@ -21,12 +20,6 @@ const SWITCH_FLAGS: Record<string, true> = {
   '-C': true,
   '--orphan': true,
   '--detach': true,
-};
-
-const isMainWorktree = (cwd: string): boolean => {
-  const paths = git(cwd, ['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir']);
-  const [directory, common] = paths.out.trim().split('\n');
-  return !paths.failed && directory !== undefined && directory === common;
 };
 
 const namesABranch = (cwd: string, word: string): boolean =>
@@ -59,10 +52,6 @@ const staleStartRefusal = (args: string[]): string | undefined => {
   return 'Local `main` can be behind the remote, so a branch cut from it is checked against a stale tree. Fetch, then start from `origin/main`: `git fetch origin && git worktree add ../<branch> -b <branch> origin/main`.';
 };
 
-
-const notReadyYet =
-  'A pull request is marked ready with `./do ready <pr>`, which checks the tree, CI on the head commit and the body first.';
-
 const gitReason = (subcommand: string, args: string[], cwd: string): string | undefined => {
   if (subcommand === 'switch' || subcommand === 'checkout') return switchRefusal(subcommand, args, cwd);
   if (subcommand === 'worktree') return staleStartRefusal(args);
@@ -74,22 +63,7 @@ export default function refuseASharedWorktreeStep(pi: Extension): void {
     if (event.toolName !== 'bash') return undefined;
     const command = event.input.command;
     if (typeof command !== 'string') return undefined;
-    let dir = callDirectory(event.input, context.cwd);
-    for (const found of wordsPerCommand(command)) {
-      const { rest: words } = environmentOf(found);
-      const program = words[0]?.split('/').pop() ?? '';
-      if (program === 'cd') {
-        const target = words[1];
-        if (target !== undefined) dir = resolve(dir, target);
-        continue;
-      }
-      if (program === 'gh') {
-        const ready = words.indexOf('pr') >= 0 && words[words.indexOf('pr') + 1] === 'ready';
-        const root = repositoryRoot(dir);
-        if (ready && !words.includes('--undo') && root !== undefined && hasDoTask(root, 'ready'))
-          return { block: true, reason: notReadyYet };
-        continue;
-      }
+    for (const { program, words, dir } of commandsInTheirDirectory(command, callDirectory(event.input, context.cwd))) {
       if (program !== 'git') continue;
       const invocation = gitInvocation(words, dir);
       if (invocation === undefined) continue;

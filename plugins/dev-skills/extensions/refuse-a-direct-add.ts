@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { callDirectory } from './lib/call-cwd.ts';
-import { git, hasDoTask, repositoryRoot } from './lib/git-call.ts';
+import { hasDoTask } from './lib/do-task.ts';
+import { git, repositoryRoot } from './lib/repository.ts';
 import { wordsPerCommand } from './lib/shell-words.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };

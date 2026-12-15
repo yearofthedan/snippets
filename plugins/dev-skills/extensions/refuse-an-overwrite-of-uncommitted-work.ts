@@ -1,0 +1,63 @@
+import { callDirectory, commandsInTheirDirectory } from './lib/call-cwd.ts';
+import { gitInvocation } from './lib/git-command.ts';
+import { git } from './lib/repository.ts';
+
+type ToolCall = { toolName: string; input: Record<string, unknown> };
+type Context = { cwd: string };
+type ToolCallResult = { block: true; reason: string } | undefined;
+
+export type Extension = {
+  on(
+    event: 'tool_call',
+    handler: (event: ToolCall, context: Context) => ToolCallResult | Promise<ToolCallResult>,
+  ): void;
+};
+
+const holdsUncommittedWork = (cwd: string, path: string): boolean => {
+  const status = git(cwd, ['status', '--porcelain', '--', path]);
+  if (status.failed) return true;
+  return status.out
+    .split('\n')
+    .some((line) => line.trim() !== '' && !line.startsWith('??') && !line.startsWith('!!'));
+};
+
+const overwriteRefusal = (subcommand: string, args: string[], cwd: string): string | undefined => {
+  const named: string[] = [];
+  let worktree = subcommand === 'checkout';
+  let staged = false;
+  for (let index = 0; index < args.length; index += 1) {
+    const word = args[index] ?? '';
+    if (word === '--') {
+      named.push(...args.slice(index + 1));
+      break;
+    }
+    if (word.startsWith('-')) {
+      const bundle = word.startsWith('--') ? '' : word.slice(1);
+      staged = staged || word === '--staged' || bundle.includes('S');
+      worktree = worktree || word === '--worktree' || bundle.includes('W');
+      continue;
+    }
+    named.push(word);
+  }
+  if (!worktree && staged) return undefined;
+  const dirty = named.filter((path) => holdsUncommittedWork(cwd, path));
+  if (dirty.length === 0) return undefined;
+  const names = dirty.map((path) => `\`${path}\``).join(', ');
+  return `${names} ${dirty.length === 1 ? 'has' : 'have'} uncommitted changes that \`git ${subcommand}\` would overwrite. Commit them first, or ask the builder.`;
+};
+
+export default function refuseAnOverwriteOfUncommittedWork(pi: Extension): void {
+  pi.on('tool_call', (event, context) => {
+    if (event.toolName !== 'bash') return undefined;
+    const command = event.input.command;
+    if (typeof command !== 'string') return undefined;
+    for (const { program, words, dir } of commandsInTheirDirectory(command, callDirectory(event.input, context.cwd))) {
+      if (program !== 'git') continue;
+      const invocation = gitInvocation(words, dir);
+      if (invocation?.subcommand !== 'checkout' && invocation?.subcommand !== 'restore') continue;
+      const reason = overwriteRefusal(invocation.subcommand, invocation.args, invocation.cwd);
+      if (reason !== undefined) return { block: true, reason };
+    }
+    return undefined;
+  });
+}

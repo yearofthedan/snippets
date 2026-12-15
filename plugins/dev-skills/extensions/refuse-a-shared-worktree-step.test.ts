@@ -1,109 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 import { describe, it } from 'node:test';
-import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
-import refuseASharedWorktreeStep, { type Extension } from './refuse-a-shared-worktree-step.ts';
+import { bashCalls } from './fixtures/bash-calls.ts';
+import { repository, repositoryToSwitchIn } from './fixtures/repository.ts';
+import refuseASharedWorktreeStep from './refuse-a-shared-worktree-step.ts';
 
+const { handler, refused, reasonFor } = bashCalls(refuseASharedWorktreeStep);
 
-type Handler = (
-  event: { toolName: string; input: Record<string, unknown> },
-  context: { cwd: string },
-) => unknown;
-
-const handler = (): Handler => {
-  let registered: Handler | undefined;
-  const pi: Extension = {
-    on: (_event, next) => {
-      registered = next as Handler;
-    },
-  };
-  refuseASharedWorktreeStep(pi);
-  if (registered === undefined) throw new Error('the extension registered no handler');
-  return registered;
-};
-
-type Tree = {
-  branch?: string;
-  dirty?: string[];
-  untracked?: string[];
-  preCommit?: 'installed' | 'missing' | 'not executable';
-  hooksPath?: string;
-  tasks?: string[] | false;
-  pnpm?: boolean;
-};
-
-const executable = (path: string): void => {
-  writeFileSync(path, '#!/bin/sh\nexit 0\n');
-  chmodSync(path, 0o755);
-};
-
-const repository = ({
-  branch = '73-fix-a-dodgy-restore',
-  dirty = [],
-  untracked = [],
-  preCommit = 'installed',
-  hooksPath,
-  tasks = ['ready', 'check'],
-  pnpm = true,
-}: Tree = {}): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'refuse-a-shared-worktree-step-'));
-  execFileSync('git', ['init', '-q', '-b', branch, dir]);
-  writeFileSync(join(dir, 'notes.txt'), 'as committed\n');
-  mkdirSync(join(dir, 'plan'), { recursive: true });
-  writeFileSync(join(dir, 'plan/beats.md'), 'as committed\n');
-  execFileSync('git', ['-C', dir, 'add', '-A']);
-  execFileSync('git', [
-    '-C',
-    dir,
-    '-c',
-    'user.email=t@example.com',
-    '-c',
-    'user.name=t',
-    'commit',
-    '-qm',
-    'base',
-  ]);
-  if (tasks !== false) {
-    executable(join(dir, 'do'));
-    mkdirSync(join(dir, 'scripts'), { recursive: true });
-    for (const task of tasks) executable(join(dir, 'scripts', task));
-  }
-  if (pnpm) writeFileSync(join(dir, 'pnpm-lock.yaml'), '');
-  const hooks = join(dir, hooksPath ?? '.git/hooks');
-  if (hooksPath !== undefined)
-    execFileSync('git', ['-C', dir, 'config', 'core.hooksPath', hooksPath]);
-  if (preCommit !== 'missing') {
-    mkdirSync(hooks, { recursive: true });
-    const hook = join(hooks, 'pre-commit');
-    writeFileSync(hook, '#!/bin/sh\nexit 0\n');
-    chmodSync(hook, preCommit === 'installed' ? 0o755 : 0o644);
-  }
-  for (const path of dirty) writeFileSync(join(dir, path), 'a change not committed\n');
-  for (const path of untracked) writeFileSync(join(dir, path), 'new\n');
-  return dir;
-};
-
-const repositoryToSwitchIn = (): { main: string; linked: string } => {
-  const main = repository();
-  execFileSync('git', ['-C', main, 'branch', '73-another-line']);
-  execFileSync('git', ['-C', main, 'update-ref', 'refs/remotes/origin/73-a-remote-line', 'HEAD']);
-  const linked = `${main}-linked`;
-  execFileSync('git', ['-C', main, 'worktree', 'add', '-q', linked, '-b', '73-a-linked-line']);
-  writeFileSync(join(linked, 'notes.txt'), 'a change not committed\n');
-  return { main, linked };
-};
-
-const refused = (command: string, sessionCwd: string, namedCwd?: string): boolean =>
-  handler()(
-    { toolName: 'bash', input: namedCwd === undefined ? { command } : { command, cwd: namedCwd } },
-    { cwd: sessionCwd },
-  ) !== undefined;
-
-const reasonFor = (command: string, cwd: string): string =>
-  (handler()({ toolName: 'bash', input: { command } }, { cwd }) as { reason?: string } | undefined)
-    ?.reason ?? '';
 describe('the directory the call runs in', () => {
   const main = repository({ branch: 'main' });
   const linked = `${main}-linked`;
@@ -126,31 +30,6 @@ describe('the directory the call runs in', () => {
     assert.equal(refused(`cd ${basename(linked)} && git switch -c 74-a-new-line`, dirname(linked)), false);
     assert.equal(refused(`cd ${basename(main)} && git switch -c 74-a-new-line`, dirname(main)), true);
   });
-});
-
-describe('gh pr ready', () => {
-  const clean = repository();
-
-  for (const command of ['gh pr ready 77', 'gh pr ready', 'git push && gh pr ready 77']) {
-    it(`refuses ${command}`, () => {
-      assert.equal(refused(command, clean), true);
-    });
-  }
-
-  it('names ./do ready', () => {
-    assert.ok(reasonFor('gh pr ready 77', clean).includes('./do ready'));
-  });
-
-  for (const command of [
-    'gh pr ready 77 --undo',
-    './do ready 77',
-    'gh pr view 77 --json body',
-    'gh pr checks 77',
-  ]) {
-    it(`passes ${command}`, () => {
-      assert.equal(refused(command, clean), false);
-    });
-  }
 });
 
 describe('a branch switch', () => {
@@ -227,15 +106,6 @@ describe('a worktree add', () => {
       assert.equal(refused(command, main), false);
     });
   }
-});
-
-
-describe('gh pr ready where ./do has a ready task', () => {
-  it('files a refusal only where ./do has a ready task', () => {
-    assert.equal(refused('gh pr ready 77', repository()), true);
-    assert.equal(refused('gh pr ready 77', repository({ tasks: ['check'] })), false);
-    assert.equal(refused('gh pr ready 77', repository({ tasks: false })), false);
-  });
 });
 
 describe('a tool call', () => {

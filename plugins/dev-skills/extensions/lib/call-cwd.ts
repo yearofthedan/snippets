@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { environmentOf, wordsPerCommand } from './shell-words.ts';
 
 const UNICODE_SPACES = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g;
 
@@ -28,4 +29,22 @@ export const resolveCallCwd = (named: string, sessionCwd: string): string => {
 export const callDirectory = (input: Record<string, unknown>, sessionCwd: string): string => {
   const named = input.cwd;
   return typeof named === 'string' && named !== '' ? resolveCallCwd(named, sessionCwd) : sessionCwd;
+};
+
+export type CommandInItsDirectory = { program: string; words: string[]; env: Record<string, string>; dir: string };
+
+export const commandsInTheirDirectory = (line: string, dir: string): CommandInItsDirectory[] => {
+  const commands: CommandInItsDirectory[] = [];
+  let at = dir;
+  for (const found of wordsPerCommand(line)) {
+    const { env, rest: words } = environmentOf(found);
+    const program = words[0]?.split('/').pop() ?? '';
+    if (program === 'cd') {
+      const target = words[1];
+      if (target !== undefined) at = resolve(at, target);
+      continue;
+    }
+    commands.push({ program, words, env, dir: at });
+  }
+  return commands;
 };

@@ -1,6 +1,6 @@
-import { spawnSync } from 'node:child_process';
 import { resolveCallCwd, callDirectory } from './lib/call-cwd.ts';
 import { nearestDirectory, pathsOf, unwrapped } from './lib/edited-paths.ts';
+import { git, isMainWorktree } from './lib/repository.ts';
 import { UNRESOLVED, commandsOf } from './lib/shell-words.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
@@ -15,17 +15,6 @@ export type Extension = {
 };
 
 const URL_SCHEME = /^(?!file:\/\/)[a-z][a-z0-9+.-]*:\/\//i;
-
-const git = (cwd: string, args: string[]): { failed: boolean; out: string } => {
-  const result = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
-  return { failed: result.status !== 0, out: result.stdout ?? '' };
-};
-
-const isMainWorktree = (cwd: string): boolean => {
-  const paths = git(cwd, ['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir']);
-  const [directory, common] = paths.out.trim().split('\n');
-  return !paths.failed && directory !== undefined && directory === common;
-};
 
 const ignoredByGit = (cwd: string, path: string): boolean =>
   !git(cwd, ['check-ignore', '-q', '--', path]).failed;

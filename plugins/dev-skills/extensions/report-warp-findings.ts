@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { accessSync, constants, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { callDirectory, resolveCallCwd } from './lib/call-cwd.ts';
+import { executable } from './lib/do-task.ts';
 import { nearestDirectory, pathsOf, unwrapped } from './lib/edited-paths.ts';
+import { repositoryRoot } from './lib/repository.ts';
 
 type ToolResult = { toolName: string; isError: boolean; input: Record<string, unknown> };
 type Context = { cwd: string };
@@ -14,25 +16,10 @@ export type Extension = {
 
 const WRITES: Record<string, true> = { edit: true, write: true, ast_edit: true };
 
-const repositoryRoot = (cwd: string): string | undefined => {
-  const run = spawnSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' });
-  const root = run.stdout?.trim() ?? '';
-  return run.status === 0 && root !== '' ? root : undefined;
-};
-
 const editedDirectory = (input: Record<string, unknown>, sessionCwd: string): string => {
   const cwd = callDirectory(input, sessionCwd);
   const [first] = pathsOf(input);
   return first === undefined ? cwd : nearestDirectory(resolveCallCwd(unwrapped(first), cwd));
-};
-
-const runnable = (path: string): boolean => {
-  try {
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 const unchecked = (why: string): Result => ({ additionalContext: `warp did not check this edit: ${why}` });
@@ -57,7 +44,7 @@ export default function reportWarpFindings(pi: Extension): void {
     if (event.isError || !Object.hasOwn(WRITES, event.toolName)) return undefined;
     const root = repositoryRoot(editedDirectory(event.input, context.cwd));
     if (root === undefined || !existsSync(join(root, 'warp.yaml'))) return undefined;
-    if (!runnable(join(root, 'do')))
+    if (!executable(join(root, 'do')))
       return unchecked('warp.yaml is here, but there is no runnable ./do to run it with.');
     const run = spawnSync(
       join(root, 'do'),
