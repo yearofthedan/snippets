@@ -55,6 +55,7 @@ const WINDOW = 15;
 const SHOWN = 3;
 const CHECK = 'refuse-a-skipped-check';
 const SHARED = 'refuse-a-shared-worktree-step';
+const OVERWRITE = 'refuse-an-overwrite-of-uncommitted-work';
 const ADD = 'refuse-a-direct-add';
 const SERVER = 'refuse-a-server-in-the-shell';
 const ANSWER = 'refuse-an-edit-before-an-answer';
@@ -129,7 +130,7 @@ export const RULES: Rule[] = [
     named: (next) => runs(next, doTask('add')),
   },
   {
-    ext: SHARED,
+    ext: CHECK,
     reason: /^A pull request is marked ready with `\.\/do ready/,
     named: (next) => runs(next, doTask('ready')),
     carries: (next, blocked) =>
@@ -164,7 +165,7 @@ export const RULES: Rule[] = [
     reason: /^This worktree has no pre-commit hook git can run/,
     named: (next) => runs(next, (w) => base(w[0]) === 'pnpm' && w.includes('install')),
   },
-  { ext: CHECK, reason: /uncommitted changes that `git (checkout|switch|restore)` would overwrite/ },
+  { ext: OVERWRITE, reason: /uncommitted changes that `git (checkout|switch|restore)` would overwrite/ },
   ...[/^This call holds the shell for as long as it runs/, /^A server started here holds this shell/].map(
     (reason): Rule => ({
       ext: SERVER,

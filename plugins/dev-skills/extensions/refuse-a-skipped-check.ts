@@ -1,8 +1,10 @@
 import { existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { callDirectory } from './lib/call-cwd.ts';
-import { environmentOf, executable, git, gitInvocation, hasDoTask, repositoryRoot } from './lib/git-call.ts';
-import { pipedCommands, wordsPerCommand } from './lib/shell-words.ts';
+import { join } from 'node:path';
+import { callDirectory, commandsInTheirDirectory } from './lib/call-cwd.ts';
+import { executable, hasDoTask } from './lib/do-task.ts';
+import { gitInvocation } from './lib/git-command.ts';
+import { git, repositoryRoot } from './lib/repository.ts';
+import { environmentOf, pipedCommands } from './lib/shell-words.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
 type Context = { cwd: string };
@@ -14,40 +16,6 @@ export type Extension = {
     handler: (event: ToolCall, context: Context) => ToolCallResult | Promise<ToolCallResult>,
   ): void;
 };
-
-const holdsUncommittedWork = (cwd: string, path: string): boolean => {
-  const status = git(cwd, ['status', '--porcelain', '--', path]);
-  if (status.failed) return true;
-  return status.out
-    .split('\n')
-    .some((line) => line.trim() !== '' && !line.startsWith('??') && !line.startsWith('!!'));
-};
-
-const overwriteRefusal = (subcommand: string, args: string[], cwd: string): string | undefined => {
-  const named: string[] = [];
-  let worktree = subcommand === 'checkout';
-  let staged = false;
-  for (let index = 0; index < args.length; index += 1) {
-    const word = args[index] ?? '';
-    if (word === '--') {
-      named.push(...args.slice(index + 1));
-      break;
-    }
-    if (word.startsWith('-')) {
-      const bundle = word.startsWith('--') ? '' : word.slice(1);
-      staged = staged || word === '--staged' || bundle.includes('S');
-      worktree = worktree || word === '--worktree' || bundle.includes('W');
-      continue;
-    }
-    named.push(word);
-  }
-  if (!worktree && staged) return undefined;
-  const dirty = named.filter((path) => holdsUncommittedWork(cwd, path));
-  if (dirty.length === 0) return undefined;
-  const names = dirty.map((path) => `\`${path}\``).join(', ');
-  return `${names} ${dirty.length === 1 ? 'has' : 'have'} uncommitted changes that \`git ${subcommand}\` would overwrite. Commit them first, or ask the builder.`;
-};
-
 
 const pushRefusal = (args: string[]): string | undefined => {
   for (const word of args) {
@@ -108,7 +76,6 @@ const hooksOffRefusal = (env: Record<string, string>, check: string): string | u
     : `\`${off}=0\` turns the pre-commit hook off, so the commit would land without ${check}. Commit without it.`;
 };
 
-
 const hookPath = (cwd: string): string | undefined => {
   const hooks = git(cwd, ['rev-parse', '--path-format=absolute', '--git-path', 'hooks']);
   const at = hooks.out.trim();
@@ -141,7 +108,6 @@ const hooklessRefusal = (cwd: string, check: string): string | undefined => {
   return `This worktree has no pre-commit hook git can run (\`${hook}\`), so the commit would land without ${check}. ${how}`;
 };
 
-
 /* shortcut: only `git push`, `git commit`, `./do`, `tsc` and `vp` are watched when piped; a check run behind `pnpm exec` or `npx` passes; watch those once a session is seen to hide a failure that way. */
 const PIPED_SUBCOMMANDS: Record<string, true> = { push: true, commit: true };
 const PIPED_PROGRAMS: Record<string, true> = { do: true, tsc: true, vp: true };
@@ -160,6 +126,15 @@ const pipedRefusal = (command: string): string | undefined => {
   return undefined;
 };
 
+const notReadyYet =
+  'A pull request is marked ready with `./do ready <pr>`, which checks the tree, CI on the head commit and the body first.';
+
+const readyRefusal = (words: string[], cwd: string): string | undefined => {
+  const pr = words.indexOf('pr');
+  if (pr < 0 || words[pr + 1] !== 'ready' || words.includes('--undo')) return undefined;
+  const root = repositoryRoot(cwd);
+  return root !== undefined && hasDoTask(root, 'ready') ? notReadyYet : undefined;
+};
 
 const gitReason = (
   subcommand: string,
@@ -167,7 +142,6 @@ const gitReason = (
   cwd: string,
   env: Record<string, string>,
 ): string | undefined => {
-  if (subcommand === 'checkout' || subcommand === 'restore') return overwriteRefusal(subcommand, args, cwd);
   if (subcommand === 'push') return pushRefusal(args);
   if (subcommand !== 'commit') return undefined;
   const root = repositoryRoot(cwd);
@@ -184,13 +158,10 @@ export default function refuseASkippedCheck(pi: Extension): void {
     if (typeof command !== 'string') return undefined;
     const piped = pipedRefusal(command);
     if (piped !== undefined) return { block: true, reason: piped };
-    let dir = callDirectory(event.input, context.cwd);
-    for (const found of wordsPerCommand(command)) {
-      const { env, rest: words } = environmentOf(found);
-      const program = words[0]?.split('/').pop() ?? '';
-      if (program === 'cd') {
-        const target = words[1];
-        if (target !== undefined) dir = resolve(dir, target);
+    for (const { program, words, env, dir } of commandsInTheirDirectory(command, callDirectory(event.input, context.cwd))) {
+      if (program === 'gh') {
+        const reason = readyRefusal(words, dir);
+        if (reason !== undefined) return { block: true, reason };
         continue;
       }
       if (program !== 'git') continue;
