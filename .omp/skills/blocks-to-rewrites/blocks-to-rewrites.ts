@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { callDirectory, resolveCallCwd } from '../../extensions/lib/call-cwd.ts';
-import { wordsPerCommand } from '../../extensions/lib/shell-words.ts';
-import refuseADirectAdd from '../../extensions/refuse-a-direct-add.ts';
-import refuseAnEditInTheMainWorktree from '../../extensions/refuse-an-edit-in-the-main-worktree.ts';
-import refuseAServerInTheShell from '../../extensions/refuse-a-server-in-the-shell.ts';
+import { callDirectory, resolveCallCwd } from '../../../plugins/dev-skills/extensions/lib/call-cwd.ts';
+import { wordsPerCommand } from '../../../plugins/dev-skills/extensions/lib/shell-words.ts';
+import refuseADirectAdd from '../../../plugins/dev-skills/extensions/refuse-a-direct-add.ts';
+import refuseAnEditInTheMainWorktree from '../../../plugins/dev-worktree/extensions/refuse-an-edit-in-the-main-worktree.ts';
+import refuseAServerInTheShell from '../../../plugins/dev-skills/extensions/refuse-a-server-in-the-shell.ts';
 
 export type Call = { tool: string; command: string; args: Record<string, unknown> };
 export type Outcome = 'ok' | 'error' | 'blocked' | 'none';
@@ -53,7 +53,8 @@ type Rule = {
 
 const WINDOW = 15;
 const SHOWN = 3;
-const FLOW = 'refuse-a-step-around-the-flow';
+const CHECK = 'refuse-a-skipped-check';
+const SHARED = 'refuse-a-shared-worktree-step';
 const ADD = 'refuse-a-direct-add';
 const SERVER = 'refuse-a-server-in-the-shell';
 const ANSWER = 'refuse-an-edit-before-an-answer';
@@ -98,13 +99,13 @@ const addRule = (reason: RegExp): Rule => ({
   carries: (next, blocked) => carriesAll(packagesOf(blocked), doTask('add'))(next),
 });
 const pushRule = (reason: RegExp): Rule => ({
-  ext: FLOW,
+  ext: CHECK,
   reason,
   decides: true,
   named: (next) => runs(next, (w) => w.includes('push')),
 });
 const commitRule = (reason: RegExp): Rule => ({
-  ext: FLOW,
+  ext: CHECK,
   reason,
   decides: true,
   named: (next) =>
@@ -128,14 +129,14 @@ export const RULES: Rule[] = [
     named: (next) => runs(next, doTask('add')),
   },
   {
-    ext: FLOW,
+    ext: SHARED,
     reason: /^A pull request is marked ready with `\.\/do ready/,
     named: (next) => runs(next, doTask('ready')),
     carries: (next, blocked) =>
       carriesAll(after(wordsOf(blocked, (w) => w.includes('ready')), 'ready'), doTask('ready'))(next),
   },
   {
-    ext: FLOW,
+    ext: SHARED,
     reason: /^This is the main worktree, which the builder and other sessions share: a branch switch/,
     named: (next) => runs(next, (w) => w.includes('worktree') && w.includes('add')),
     carries: (next, blocked) => {
@@ -144,7 +145,7 @@ export const RULES: Rule[] = [
     },
   },
   {
-    ext: FLOW,
+    ext: SHARED,
     reason: /^Local `main` can be behind the remote/,
     named: (next) => runs(next, (w) => w.includes('worktree') && w.includes('origin/main')),
     carries: (next, blocked) =>
@@ -159,11 +160,11 @@ export const RULES: Rule[] = [
   commitRule(/^A commit runs the pre-commit hook/),
   commitRule(/turns the pre-commit hook off, so the commit would land/),
   {
-    ext: FLOW,
-    reason: /^This worktree has no pre-commit hook git can run/,
+    ext: CHECK,
+    reason: /^This checkout has no pre-commit hook git can run/,
     named: (next) => runs(next, (w) => base(w[0]) === 'pnpm' && w.includes('install')),
   },
-  { ext: FLOW, reason: /uncommitted changes that `git (checkout|switch|restore)` would overwrite/ },
+  { ext: CHECK, reason: /uncommitted changes that `git (checkout|switch|restore)` would overwrite/ },
   ...[/^This call holds the shell for as long as it runs/, /^A server started here holds this shell/].map(
     (reason): Rule => ({
       ext: SERVER,

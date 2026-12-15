@@ -34,11 +34,14 @@ transcripts on this machine. The transcripts and everything extracted from them 
 Runs each agent change in its own container, with a private checkout and one revocable model token, and pushes only
 what the host has verified on current `main`. `./do harness-setup` builds its images and links the `harness` launcher.
 
-### [dev-skills](./plugins/dev-skills)
-A plugin of development rules and skills, published from this repo's marketplace
-([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
+### [plugins](./plugins)
+Three omp plugins, published from this repo's marketplace
+([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)): `dev-skills`, which every project shares, and
+one of two flows that suit different kinds of project. `dev-worktree` builds each change in a worktree of its own, for
+a checkout that the builder and other sessions share. `dev-mainline` builds a change on the checkout the session runs
+in, for a checkout given to one change, such as a [harness](./harness) worker.
 
-`./do setup` sets up the harness on a machine: it installs Ponytail and dev-skills into omp, or, where they are
+`./do setup` sets up a machine: it installs Ponytail, dev-skills and dev-worktree into omp, or, where they are
 installed, refreshes their marketplaces and upgrades whichever is behind. `./do` alone lists the tasks. Without a
 clone:
 
@@ -48,6 +51,8 @@ curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/
 
 Run it again to update. After it installs or upgrades anything, start a new omp session: hooks and extensions load
 only at session start.
+
+#### [dev-skills](./plugins/dev-skills)
 
 Rules load into every omp session. A repo replaces one with a file of the same name in its own
 `.omp/rules/`.
@@ -74,13 +79,11 @@ added to or dropped from `comments` changes the tripwire and those checks too.
 
 Skills load when a task calls for them:
 
+- [`building-in-blocks`](./plugins/dev-skills/skills/building-in-blocks/SKILL.md) — the plan and block loop a flow
+  skill builds with: a narrative that places each piece in the warp model, cut into blocks, each built test first,
+  reviewed, and landed as the flow says
 - [`designing-ux`](./plugins/dev-skills/skills/designing-ux/SKILL.md) — works out and shows the user's experience:
   the job and path, every state, waiting and motion, recovery from mistakes, and the keyboard and assistive-tech path
-- [`implement`](./plugins/dev-skills/skills/implement/SKILL.md) — takes a `ready` issue through planned slices, one
-  pull request each: probe the open questions, confirm the approach, dispatch the execution agent, review, hand over
-- [`implement-next`](./plugins/dev-skills/skills/implement-next/SKILL.md) — plans a change as a narrative that places
-  each piece in the warp model, cuts it into blocks, and builds each block test first in a worktree of its own,
-  reviewed and pushed straight to `main`
 - [`lessons`](./plugins/dev-skills/skills/lessons/SKILL.md) — captures an incident when the builder stops,
   redirects or undoes the work, a claim is shown wrong, or a refusal is stepped around, and assesses incidents into
   lessons with tripwires that stop them
@@ -96,11 +99,9 @@ Skills load when a task calls for them:
 
 Agents the plugin supplies for the task tool:
 
-- [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one slice from its pull request's
-  brief: test first, least code, the project's check, notes kept as it goes, and a stop when the brief does not hold
-- [`execution-agent-next`](./plugins/dev-skills/agents/execution-agent-next.md) — builds one block of an
-  `implement-next` plan in the worktree its dispatch names: the same build, acting on the edit hooks' findings and
-  committing, with the push left to the main session
+- [`execution-agent-next`](./plugins/dev-skills/agents/execution-agent-next.md) — builds one block of a
+  `building-in-blocks` plan in the checkout its dispatch names: test first, least code, acting on the edit hooks'
+  findings and committing, with landing the block left to the main session
 
 Extensions run in every omp session, declared in the plugin's [`package.json`](./plugins/dev-skills/package.json):
 
@@ -109,13 +110,10 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   it replies. The reminder goes in the request only, after everything else, so the saved session never holds it and
   the cached prefix is unchanged. At session start, it says when incidents are waiting to be assessed. The record
   stays on the machine, in `lessons/` under the agent directory.
-- [`refuse-an-edit-in-the-main-worktree`](./plugins/dev-skills/extensions/refuse-an-edit-in-the-main-worktree.ts) —
-  refuses an edit, write or shell write (a redirect, `tee`, `sd`, `sed -i`, `perl -i`, read against the directory a `cd` moved to) from any session to a tracked file in the main worktree, which the builder and other
-  sessions share
-- [`refuse-a-step-around-the-flow`](./plugins/dev-skills/extensions/refuse-a-step-around-the-flow.ts) — refuses a
-  branch switch in the main worktree, a restore or checkout over uncommitted work, a commit that skips or lacks the
-  pre-commit hook, a push that skips the pre-push hook, and a push, commit or check task piped into another command,
-  which hides its exit status. Which pushes a repo accepts is its own pre-push hook's call. Where `./do` has a `ready` task, `gh pr ready` goes through it.
+- [`refuse-a-skipped-check`](./plugins/dev-skills/extensions/refuse-a-skipped-check.ts) — refuses a restore or
+  checkout over uncommitted work, a commit that skips or lacks the pre-commit hook, a push that skips the pre-push
+  hook, and a push, commit or check task piped into another command, which hides its exit status. Which pushes a repo
+  accepts is its own pre-push hook's call.
 - [`refuse-a-direct-add`](./plugins/dev-skills/extensions/refuse-a-direct-add.ts) — where `./do` has an `add` task,
   refuses adding a dependency or running a package any other way
 - [`refuse-a-server-in-the-shell`](./plugins/dev-skills/extensions/refuse-a-server-in-the-shell.ts) — refuses a
@@ -126,9 +124,33 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   that keeps a `warp.yaml`, runs `./do warp diff` in the repository of the edited file and reports what the edit made
   new or worse, or that warp could not check it
 
-`npm test --prefix plugins/dev-skills` runs the plugin's tests. Each change to the plugin bumps `version` in its
-`package.json` in the same commit: the minor number for a new skill, rule or extension, the patch number for a fix.
-[`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) reminds an agent editing the plugin.
+#### [dev-worktree](./plugins/dev-worktree)
+
+- [`implement`](./plugins/dev-worktree/skills/implement/SKILL.md) — takes a `ready` issue through planned slices, one
+  pull request each: probe the open questions, confirm the approach, dispatch the execution agent, review, hand over
+- [`implement-next`](./plugins/dev-worktree/skills/implement-next/SKILL.md) — `building-in-blocks` with each block
+  built in a worktree of its own and pushed straight to `main`
+- [`execution-agent`](./plugins/dev-worktree/agents/execution-agent.md) — builds one slice from its pull request's
+  brief: test first, least code, the project's check, notes kept as it goes, and a stop when the brief does not hold
+- [`refuse-an-edit-in-the-main-worktree`](./plugins/dev-worktree/extensions/refuse-an-edit-in-the-main-worktree.ts) —
+  refuses an edit, write or shell write (a redirect, `tee`, `sd`, `sed -i`, `perl -i`, read against the directory a
+  `cd` moved to) from any session to a tracked file in the main worktree, which the builder and other sessions share
+- [`refuse-a-shared-worktree-step`](./plugins/dev-worktree/extensions/refuse-a-shared-worktree-step.ts) — refuses a
+  branch switch in the main worktree and a worktree started from local `main`. Where `./do` has a `ready` task,
+  `gh pr ready` goes through it.
+
+Its extensions use the helpers in `extensions/lib/`, which dev-skills owns: omp installs each plugin on its own, so
+dev-worktree carries a copy, and a test fails when the two differ.
+
+#### [dev-mainline](./plugins/dev-mainline)
+
+- [`mainline`](./plugins/dev-mainline/skills/mainline/SKILL.md) — `building-in-blocks` with every block committed
+  on the checkout the session runs in, for the harness to verify and ship
+
+`node --test 'plugins/*/extensions/*.test.ts' 'plugins/*/skills/*/*.test.ts'` runs the plugins' tests. Each change to
+a plugin bumps `version` in its `package.json` in the same commit: the minor number for a new skill, rule or extension,
+the patch number for a fix. [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) reminds
+an agent editing a plugin.
 
 ## Licence
 

@@ -5,8 +5,18 @@
   "plugins": [
     {
       "name": "dev-skills",
-      "description": "Development rules and skills: writing, assertions, comments, ADRs, docs, mutation triage",
+      "description": "Development rules, skills and guards every project shares: writing, assertions, comments, ADRs, docs, mutation triage, building in blocks",
       "source": "./plugins/dev-skills"
+    },
+    {
+      "name": "dev-worktree",
+      "description": "The worktree flow: each change in a worktree of its own, landed by pull request or pushed to main from there",
+      "source": "./plugins/dev-worktree"
+    },
+    {
+      "name": "dev-mainline",
+      "description": "The mainline flow: a change built in blocks of commits on the checkout the session runs in, shipped by the harness",
+      "source": "./plugins/dev-mainline"
     }
   ]
 }

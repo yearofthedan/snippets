@@ -29,11 +29,11 @@ esac
   return { ...run, calls: readFileSync(join(dir, 'calls'), 'utf8').split('\n').filter(Boolean) };
 };
 
-const both = ['ponytail@ponytail', 'dev-skills@snippets'];
+const all = ['ponytail@ponytail', 'dev-skills@snippets', 'dev-worktree@snippets'];
 const sources = ['DietrichGebert/ponytail', 'yearofthedan/snippets'];
 
 describe('setup', () => {
-  it('adds both marketplaces and installs both plugins on a fresh machine', () => {
+  it('adds both marketplaces and installs every plugin on a fresh machine', () => {
     const { status, calls, stdout } = machine();
     assert.equal(status, 0);
     for (const call of [
@@ -41,6 +41,7 @@ describe('setup', () => {
       'plugin install ponytail@ponytail',
       'plugin marketplace add yearofthedan/snippets',
       'plugin install dev-skills@snippets',
+      'plugin install dev-worktree@snippets',
     ])
       assert.ok(calls.includes(call), call);
     assert.equal(stdout.match(/Start a new OMP session/g)?.length, 1);
@@ -48,7 +49,7 @@ describe('setup', () => {
 
   it('refreshes each catalog and upgrades only the plugin that is behind', () => {
     const { status, calls, stdout } = machine({
-      installed: both,
+      installed: all,
       marketplaces: sources,
       outdated: ['dev-skills@snippets (user): 0.6.2 -> 0.7.2'],
     });
@@ -63,8 +64,8 @@ describe('setup', () => {
     assert.match(stdout, /Start a new OMP session/);
   });
 
-  it('changes nothing and asks for no new session when both are current', () => {
-    const { status, calls, stdout } = machine({ installed: both, marketplaces: sources });
+  it('changes nothing and asks for no new session when all are current', () => {
+    const { status, calls, stdout } = machine({ installed: all, marketplaces: sources });
     assert.equal(status, 0);
     assert.ok(!calls.some((call) => /^plugin (install|upgrade [^-])/.test(call)));
     assert.doesNotMatch(stdout, /Start a new OMP session/);

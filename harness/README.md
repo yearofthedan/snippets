@@ -9,7 +9,7 @@ token. Every other credential stays on the host, and the host pushes only a chan
 
 | Part | Runs | Holds |
 | --- | --- | --- |
-| Worker, one per change | Container on the `harness` network, which has no route out | `/work` checkout, omp with dev-skills and Ponytail, its own gateway token |
+| Worker, one per change | Container on the `harness` network, which has no route out | `/work` checkout, omp with dev-skills, dev-mainline and Ponytail, its own gateway token |
 | `harness-proxy` | Container on `harness` and the default network | Allowlist proxy to the npm registry on 8888 |
 | `harness-gateway` | Container on `harness` and the default network, running `omp auth-gateway` on 4000 | Model calls on a worker's behalf, checked against `~/.harness/gateway/clients.json`; the broker's token |
 | `omp auth-broker` | Host, on 127.0.0.1:8765 | Provider accounts, OAuth refresh |
@@ -31,7 +31,8 @@ These are installed when a worker starts, so they stay current without an image 
 - omp and Bun, at the versions [`tools.json`](tools.json) names (`latest`, or a pinned version), installed once per
   version pair into the `harness-tools` volume, which workers mount read-only;
 - Ponytail and dev-skills at the refs `tools.json` names (`latest` is the default branch), from mirrors under
-  `~/.harness/tools/`; each is registered as a local marketplace, so dev-skills installs as `dev-skills@snippets`;
+  `~/.harness/tools/`; each is registered as a local marketplace, so snippets' plugins install as `dev-skills@snippets` and
+  `dev-mainline@snippets`;
 - the repo's dependencies, from its lockfile. Three shared volumes keep this fast: `harness-pnpm-store` holds the
   packages, `harness-corepack` the pnpm version the repo's `packageManager` names, and `harness-pnpm-cache` pnpm's
   metadata, which records a lockfile already checked against its supply-chain policies.

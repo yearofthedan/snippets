@@ -1,5 +1,5 @@
 #!/bin/sh
-# help: Install Ponytail and dev-skills into omp, or upgrade whichever is behind.
+# help: Install Ponytail, dev-skills and dev-worktree into omp, or upgrade whichever is behind.
 set -eu
 
 if ! command -v omp >/dev/null 2>&1; then
@@ -37,6 +37,7 @@ plugin() {
 
 plugin Ponytail ponytail@ponytail ponytail DietrichGebert/ponytail
 plugin dev-skills dev-skills@snippets snippets yearofthedan/snippets
+plugin dev-worktree dev-worktree@snippets snippets yearofthedan/snippets
 if [ -n "$changed" ]; then
   echo "Start a new OMP session to load the changes."
 fi

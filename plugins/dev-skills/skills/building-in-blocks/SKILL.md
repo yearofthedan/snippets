@@ -1,13 +1,13 @@
 ---
-name: implement-next
-description: Use to plan a change against the project's warp model and build it straight onto main in blocks of commits, test first, each reviewed and pushed when green.
+name: building-in-blocks
+description: The plan and block loop a flow skill builds a change with, in a repo that declares its modules in warp.yaml. Read it when implement-next or mainline says to.
 ---
 
-# Implementing a change on main
+# Building a change in blocks
 
-For the main session, building a change the builder has described in a repo that declares its modules in `warp.yaml`. This session plans, reviews and pushes; `execution-agent-next` builds each block.
+For the main session, building a change the builder has described in a repo that declares its modules in `warp.yaml`. This session plans and reviews; `execution-agent-next` builds each block. The flow skill (`implement-next` or `mainline`) says where a block is built and how it lands.
 
-The plan and each block's notes live under the agent directory that `omp config path` prints (`~/.omp/agent` by default), in `implement-next/<repo>/<change>/`: `plan.md`, and `<block>.md` for each block's notes.
+The plan and each block's notes live under the agent directory that `omp config path` prints (`~/.omp/agent` by default), in `changes/<repo>/<change>/`: `plan.md`, and `<block>.md` for each block's notes.
 
 ## Plan
 
@@ -27,8 +27,8 @@ What lasts lands as decision records, model changes, scenarios and commits.
 
 ## Build, one block at a time
 
-1. **Set up the block.** Make a worktree on a block branch: `git fetch origin && git worktree add ../<block> -b <block> origin/main`. Make the block's model changes there yourself, with the builder's yes, and commit them.
-2. **Dispatch** `execution-agent-next` with the block, the plan file, its notes file and the worktree.
+1. **Set up the block** where the flow skill says. Make the block's model changes there yourself, with the builder's yes, and commit them.
+2. **Dispatch** `execution-agent-next` with the block, the plan file, its notes file and the checkout the block is built in.
 3. **Read the notes when it returns.** Each case shows its red before its green, and each hook finding what was done about it. A hook that could not run stops the block until the builder has seen it, and a limit changes only with the builder's yes. A stop goes to the builder before the block is dispatched again.
 4. **Review the block**: the reviewer agent on the block's commit range, against the plan, and the block's prose (commits, comments, docs) against the writing rules. Fix what it finds.
-5. **Push to main when green**, from the block's worktree with `git push origin HEAD:main`, once the project's check passes and mutation testing on the changed files meets the project's break. A surviving mutant goes through mutation-triage. A push refused because `main` moved: rebase the block's unpushed commits onto `origin/main`, run the check again, and push.
+5. **Land the block** as the flow skill says, once the project's check passes and mutation testing on the changed files meets the project's break. A surviving mutant goes through mutation-triage.
