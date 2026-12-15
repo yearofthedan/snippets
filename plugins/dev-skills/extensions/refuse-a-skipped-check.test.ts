@@ -4,7 +4,8 @@ import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import refuseAStepAroundTheFlow, { type Extension } from './refuse-a-step-around-the-flow.ts';
+import refuseASkippedCheck, { type Extension } from './refuse-a-skipped-check.ts';
+
 
 type Handler = (
   event: { toolName: string; input: Record<string, unknown> },
@@ -18,7 +19,7 @@ const handler = (): Handler => {
       registered = next as Handler;
     },
   };
-  refuseAStepAroundTheFlow(pi);
+  refuseASkippedCheck(pi);
   if (registered === undefined) throw new Error('the extension registered no handler');
   return registered;
 };
@@ -47,7 +48,7 @@ const repository = ({
   tasks = ['ready', 'check'],
   pnpm = true,
 }: Tree = {}): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'refuse-a-step-around-the-flow-'));
+  const dir = mkdtempSync(join(tmpdir(), 'refuse-a-skipped-check-'));
   execFileSync('git', ['init', '-q', '-b', branch, dir]);
   writeFileSync(join(dir, 'notes.txt'), 'as committed\n');
   mkdirSync(join(dir, 'plan'), { recursive: true });
@@ -103,7 +104,6 @@ const refused = (command: string, sessionCwd: string, namedCwd?: string): boolea
 const reasonFor = (command: string, cwd: string): string =>
   (handler()({ toolName: 'bash', input: { command } }, { cwd }) as { reason?: string } | undefined)
     ?.reason ?? '';
-
 describe('a git restore or checkout', () => {
   const dirty = repository({ dirty: ['notes.txt', 'plan/beats.md'] });
   const clean = repository();
@@ -192,130 +192,6 @@ describe('a git push', () => {
   }
 });
 
-describe('the directory the call runs in', () => {
-  const main = repository({ branch: 'main' });
-  const linked = `${main}-linked`;
-  execFileSync('git', ['-C', main, 'worktree', 'add', '-q', linked, '-b', '73-a-linked-line']);
-
-  it('passes a branch switch in the worktree the call names, not the session', () => {
-    assert.equal(refused('git switch -c 74-a-new-line', main, linked), false);
-  });
-
-  it('refuses a branch switch in the main worktree the call names', () => {
-    assert.equal(refused('git switch -c 74-a-new-line', linked, main), true);
-  });
-
-  it('reads a switch after cd against the worktree the cd names', () => {
-    assert.equal(refused(`cd ${linked} && git switch -c 74-a-new-line`, main), false);
-    assert.equal(refused(`cd ${main} && git switch -c 74-a-new-line`, linked), true);
-  });
-
-  it('resolves a relative cd against the directory the call runs in', () => {
-    assert.equal(refused(`cd ${basename(linked)} && git switch -c 74-a-new-line`, dirname(linked)), false);
-    assert.equal(refused(`cd ${basename(main)} && git switch -c 74-a-new-line`, dirname(main)), true);
-  });
-});
-
-describe('gh pr ready', () => {
-  const clean = repository();
-
-  for (const command of ['gh pr ready 77', 'gh pr ready', 'git push && gh pr ready 77']) {
-    it(`refuses ${command}`, () => {
-      assert.equal(refused(command, clean), true);
-    });
-  }
-
-  it('names ./do ready', () => {
-    assert.ok(reasonFor('gh pr ready 77', clean).includes('./do ready'));
-  });
-
-  for (const command of [
-    'gh pr ready 77 --undo',
-    './do ready 77',
-    'gh pr view 77 --json body',
-    'gh pr checks 77',
-  ]) {
-    it(`passes ${command}`, () => {
-      assert.equal(refused(command, clean), false);
-    });
-  }
-});
-
-describe('a branch switch', () => {
-  const { main, linked } = repositoryToSwitchIn();
-
-  for (const command of [
-    'git switch 73-another-line',
-    'git switch -c 73-new',
-    'git switch -',
-    'git checkout 73-another-line',
-    'git checkout -',
-    'git checkout 73-a-remote-line',
-    'git checkout -b 73-new',
-    'git checkout --detach 73-another-line',
-  ]) {
-    it(`refuses ${command} in the main worktree`, () => {
-      assert.equal(refused(command, main), true);
-    });
-  }
-
-  it('names the worktree the planned pull request starts in', () => {
-    assert.ok(reasonFor('git switch 73-another-line', main).includes('git worktree add'));
-  });
-
-  for (const command of [
-    'git switch 73-another-line',
-    'git checkout 73-another-line',
-    'git checkout -b 73-new',
-    'git checkout 73-a-remote-line',
-  ]) {
-    it(`passes ${command} in a linked worktree`, () => {
-      assert.equal(refused(command, linked), false);
-    });
-  }
-
-  for (const command of [
-    'git worktree add ../73-new -b 73-new origin/main',
-    'git checkout notes.txt',
-    'git checkout -- notes.txt',
-    'git checkout HEAD -- notes.txt',
-    'git switch --help',
-  ]) {
-    it(`passes ${command} in the main worktree`, () => {
-      assert.equal(refused(command, main), false);
-    });
-  }
-
-  it('passes behind -C, read against the worktree it names', () => {
-    assert.equal(refused(`git -C ${linked} switch 73-another-line`, main), false);
-  });
-});
-
-describe('a worktree add', () => {
-  const { main } = repositoryToSwitchIn();
-
-  for (const command of ['git worktree add ../73-new -b 73-new main', 'git worktree add -B 73-new ../73-new main']) {
-    it(`refuses ${command}, which starts from local main`, () => {
-      assert.equal(refused(command, main), true);
-    });
-  }
-
-  it('names origin/main in the reason it gives', () => {
-    assert.ok(reasonFor('git worktree add ../73-new -b 73-new main', main).includes('origin/main'));
-  });
-
-  for (const command of [
-    'git worktree add ../73-new -b 73-new origin/main',
-    'git worktree add ../73-new -b 73-new 73-another-line',
-    'git worktree add ../73-another-line 73-another-line',
-    'git worktree add -b main ../main-copy origin/main',
-    'git worktree list',
-  ]) {
-    it(`passes ${command}`, () => {
-      assert.equal(refused(command, main), false);
-    });
-  }
-});
 
 describe('a git commit', () => {
   const clean = repository();
@@ -407,12 +283,8 @@ describe('a git commit', () => {
   }
 });
 
+
 describe('the tooling gates', () => {
-  it('files a gh pr ready refusal only where ./do has a ready task', () => {
-    assert.equal(refused('gh pr ready 77', repository()), true);
-    assert.equal(refused('gh pr ready 77', repository({ tasks: ['check'] })), false);
-    assert.equal(refused('gh pr ready 77', repository({ tasks: false })), false);
-  });
 
   it('names ./do check only where the repository has it', () => {
     assert.ok(
