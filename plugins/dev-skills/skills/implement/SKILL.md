@@ -32,5 +32,5 @@ The plan and notes are working files: what lasts goes into decision records, mod
 1. **Set up the block** as `landing-a-block` says. Make the block's model changes there yourself, with the builder's yes, and commit them.
 2. **Dispatch** `execution-agent` with the block, the plan file, its notes file and the directory to build in.
 3. **Read the notes when it returns.** Check that each test shows its red before its green. A stop goes to the builder before the block is dispatched again.
-4. **Review the block.** Have a reviewer agent check the block's commit range against the plan, and its commits, comments and docs against the `writing` and `durable-writing` rules. Dispatch `execution-agent` again with the findings.
+4. **Review the block.** Have the `reviewer` agent check the block's commit range against the plan, and `prose-reviewer` check its prose. Dispatch `execution-agent` again with both sets of findings.
 5. **Land the block** as `landing-a-block` says, once the project's check passes and mutation testing on the changed files meets the project's break threshold. A surviving mutant goes through `mutation-triage`.

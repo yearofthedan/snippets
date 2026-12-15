@@ -83,6 +83,8 @@ Agents the plugin supplies for the task tool:
 
 - [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one block of an `implement` plan,
   test first, in the directory its dispatch names, and commits it
+- [`prose-reviewer`](./plugins/dev-skills/agents/prose-reviewer.md) — reviews the prose a git range adds or changes
+  and returns cuts and rewrites
 
 Extensions run in every omp session, declared in the plugin's [`package.json`](./plugins/dev-skills/package.json):
 
