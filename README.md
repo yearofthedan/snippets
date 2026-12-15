@@ -123,6 +123,12 @@ Extensions, declared in the plugin's [`package.json`](./plugins/dev-worktree/pac
 - [`refuse-a-shared-worktree-step`](./plugins/dev-worktree/extensions/refuse-a-shared-worktree-step.ts) — refuses a
   branch switch in the main worktree and a worktree started from local `main`
 
+### [dev-mainline](./plugins/dev-mainline)
+A plugin for a checkout that holds one change, such as a [harness](./harness) worker's.
+
+- [`landing-a-block`](./plugins/dev-mainline/skills/landing-a-block/SKILL.md) — builds each block on the checkout's
+  own branch and lands it as commits there
+
 ### Installing, testing and versioning the plugins
 The plugins are published from this repo's marketplace
 ([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
