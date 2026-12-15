@@ -1,7 +1,7 @@
-import { spawnSync } from 'node:child_process';
-import { accessSync, constants, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { callDirectory } from './lib/call-cwd.ts';
+import { environmentOf, executable, git, gitInvocation, hasDoTask, repositoryRoot } from './lib/git-call.ts';
 import { pipedCommands, wordsPerCommand } from './lib/shell-words.ts';
 
 type ToolCall = { toolName: string; input: Record<string, unknown> };
@@ -13,67 +13,6 @@ export type Extension = {
     event: 'tool_call',
     handler: (event: ToolCall, context: Context) => ToolCallResult | Promise<ToolCallResult>,
   ): void;
-};
-
-const GIT_OPTIONS_THAT_TAKE_A_VALUE: Record<string, true> = {
-  '-c': true,
-  '--config-env': true,
-  '--git-dir': true,
-  '--work-tree': true,
-  '--namespace': true,
-  '--exec-path': true,
-};
-
-const git = (cwd: string, args: string[]): { failed: boolean; out: string } => {
-  const result = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
-  return { failed: result.status !== 0, out: result.stdout ?? '' };
-};
-
-const executable = (path: string): boolean => {
-  try {
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const repositoryRoot = (cwd: string): string | undefined => {
-  const root = git(cwd, ['rev-parse', '--show-toplevel']);
-  const at = root.out.trim();
-  return root.failed || at === '' ? undefined : at;
-};
-
-/* shortcut: the gate reads working-title's `./do` wrapper and `scripts/` task layout; read another layout if a repo with a different task runner adopts this extension. */
-const hasDoTask = (root: string, task: string): boolean =>
-  executable(join(root, 'do')) && executable(join(root, 'scripts', task));
-
-const gitInvocation = (
-  words: string[],
-  cwd: string,
-): { subcommand: string; args: string[]; cwd: string } | undefined => {
-  let dir = cwd;
-  let index = 1;
-  while (index < words.length) {
-    const word = words[index] ?? '';
-    if (word === '-C') {
-      const next = words[index + 1];
-      if (next === undefined) return undefined;
-      dir = resolve(dir, next);
-      index += 2;
-      continue;
-    }
-    if (Object.hasOwn(GIT_OPTIONS_THAT_TAKE_A_VALUE, word)) {
-      index += 2;
-      continue;
-    }
-    if (word.startsWith('-')) {
-      index += 1;
-      continue;
-    }
-    return { subcommand: word, args: words.slice(index + 1), cwd: dir };
-  }
-  return undefined;
 };
 
 const holdsUncommittedWork = (cwd: string, path: string): boolean => {
@@ -109,73 +48,6 @@ const overwriteRefusal = (subcommand: string, args: string[], cwd: string): stri
   return `${names} ${dirty.length === 1 ? 'has' : 'have'} uncommitted changes that \`git ${subcommand}\` would overwrite. Commit them first, or ask the builder.`;
 };
 
-const SWITCH_FLAGS: Record<string, true> = {
-  '-b': true,
-  '-B': true,
-  '-c': true,
-  '-C': true,
-  '--orphan': true,
-  '--detach': true,
-};
-
-const isMainWorktree = (cwd: string): boolean => {
-  const paths = git(cwd, ['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir']);
-  const [directory, common] = paths.out.trim().split('\n');
-  return !paths.failed && directory !== undefined && directory === common;
-};
-
-const namesABranch = (cwd: string, word: string): boolean =>
-  !git(cwd, ['rev-parse', '--verify', '-q', `${word}^{commit}`]).failed ||
-  git(cwd, ['for-each-ref', '--count=1', `refs/remotes/*/${word}`]).out.trim() !== '';
-
-const switchRefusal = (subcommand: string, args: string[], cwd: string): string | undefined => {
-  if (args.includes('--help') || args.includes('-h')) return undefined;
-  const words = args.includes('--') ? [] : args;
-  const switches =
-    subcommand === 'switch' ||
-    words.some((word) => word === '-' || Object.hasOwn(SWITCH_FLAGS, word)) ||
-    words.some((word) => !word.startsWith('-') && namesABranch(cwd, word));
-  if (!switches) return undefined;
-  if (!isMainWorktree(cwd)) return undefined;
-  return 'This is the main worktree, which the builder and other sessions share: a branch switch here moves their work. Do the work in a worktree of its own: `git worktree add ../<branch> -b <branch> origin/main`.';
-};
-
-const WORKTREE_ADD_OPTIONS_THAT_TAKE_A_VALUE: Record<string, true> = { '-b': true, '-B': true, '--reason': true };
-
-const staleStartRefusal = (args: string[]): string | undefined => {
-  if (args[0] !== 'add') return undefined;
-  const positionals: string[] = [];
-  for (let index = 1; index < args.length; index += 1) {
-    const word = args[index] ?? '';
-    if (Object.hasOwn(WORKTREE_ADD_OPTIONS_THAT_TAKE_A_VALUE, word)) index += 1;
-    else if (!word.startsWith('-')) positionals.push(word);
-  }
-  if (positionals[1] !== 'main') return undefined;
-  return 'Local `main` can be behind the remote, so a branch cut from it is checked against a stale tree. Fetch, then start from `origin/main`: `git fetch origin && git worktree add ../<branch> -b <branch> origin/main`.';
-};
-
-const gitReason = (
-  subcommand: string,
-  args: string[],
-  cwd: string,
-  env: Record<string, string>,
-): string | undefined => {
-  if (subcommand === 'switch') return switchRefusal(subcommand, args, cwd);
-  if (subcommand === 'checkout') {
-    return switchRefusal(subcommand, args, cwd) ?? overwriteRefusal(subcommand, args, cwd);
-  }
-  if (subcommand === 'restore') return overwriteRefusal(subcommand, args, cwd);
-  if (subcommand === 'push') return pushRefusal(args);
-  if (subcommand === 'commit') {
-    const root = repositoryRoot(cwd);
-    const hasCheck = root !== undefined && hasDoTask(root, 'check');
-    const check = hasCheck ? '`./do check`' : 'the pre-commit hook';
-    const skip = `A commit runs the pre-commit hook${hasCheck ? ', which runs `./do check`' : ''}: skipping it with \`--no-verify\` or \`-n\` commits what the checks have not passed. Fix what fails, or stop and ask the builder.`;
-    return commitRefusal(args, skip) ?? hooksOffRefusal(env, check) ?? hooklessRefusal(cwd, check);
-  }
-  if (subcommand === 'worktree') return staleStartRefusal(args);
-  return undefined;
-};
 
 const pushRefusal = (args: string[]): string | undefined => {
   for (const word of args) {
@@ -236,29 +108,6 @@ const hooksOffRefusal = (env: Record<string, string>, check: string): string | u
     : `\`${off}=0\` turns the pre-commit hook off, so the commit would land without ${check}. Commit without it.`;
 };
 
-const RUNS_ANOTHER_COMMAND: Record<string, true> = {
-  env: true,
-  command: true,
-  builtin: true,
-  exec: true,
-};
-
-const environmentOf = (words: string[]): { env: Record<string, string>; rest: string[] } => {
-  const env: Record<string, string> = {};
-  let start = 0;
-  while (start < words.length) {
-    const program = words[start]?.split('/').pop() ?? '';
-    if (Object.hasOwn(RUNS_ANOTHER_COMMAND, program)) {
-      start += 1;
-      continue;
-    }
-    const assignment = /^([A-Za-z_]\w*)=(.*)$/s.exec(words[start] ?? '');
-    if (assignment === null) break;
-    env[assignment[1] ?? ''] = assignment[2] ?? '';
-    start += 1;
-  }
-  return { env, rest: words.slice(start) };
-};
 
 const hookPath = (cwd: string): string | undefined => {
   const hooks = git(cwd, ['rev-parse', '--path-format=absolute', '--git-path', 'hooks']);
@@ -292,8 +141,6 @@ const hooklessRefusal = (cwd: string, check: string): string | undefined => {
   return `This worktree has no pre-commit hook git can run (\`${hook}\`), so the commit would land without ${check}. ${how}`;
 };
 
-const notReadyYet =
-  'A pull request is marked ready with `./do ready <pr>`, which checks the tree, CI on the head commit and the body first.';
 
 /* shortcut: only `git push`, `git commit`, `./do`, `tsc` and `vp` are watched when piped; a check run behind `pnpm exec` or `npx` passes; watch those once a session is seen to hide a failure that way. */
 const PIPED_SUBCOMMANDS: Record<string, true> = { push: true, commit: true };
@@ -313,7 +160,24 @@ const pipedRefusal = (command: string): string | undefined => {
   return undefined;
 };
 
-export default function refuseAStepAroundTheFlow(pi: Extension): void {
+
+const gitReason = (
+  subcommand: string,
+  args: string[],
+  cwd: string,
+  env: Record<string, string>,
+): string | undefined => {
+  if (subcommand === 'checkout' || subcommand === 'restore') return overwriteRefusal(subcommand, args, cwd);
+  if (subcommand === 'push') return pushRefusal(args);
+  if (subcommand !== 'commit') return undefined;
+  const root = repositoryRoot(cwd);
+  const hasCheck = root !== undefined && hasDoTask(root, 'check');
+  const check = hasCheck ? '`./do check`' : 'the pre-commit hook';
+  const skip = `A commit runs the pre-commit hook${hasCheck ? ', which runs `./do check`' : ''}: skipping it with \`--no-verify\` or \`-n\` commits what the checks have not passed. Fix what fails, or stop and ask the builder.`;
+  return commitRefusal(args, skip) ?? hooksOffRefusal(env, check) ?? hooklessRefusal(cwd, check);
+};
+
+export default function refuseASkippedCheck(pi: Extension): void {
   pi.on('tool_call', (event, context) => {
     if (event.toolName !== 'bash') return undefined;
     const command = event.input.command;
@@ -329,18 +193,10 @@ export default function refuseAStepAroundTheFlow(pi: Extension): void {
         if (target !== undefined) dir = resolve(dir, target);
         continue;
       }
-      if (program === 'gh') {
-        const ready = words.indexOf('pr') >= 0 && words[words.indexOf('pr') + 1] === 'ready';
-        const root = repositoryRoot(dir);
-        if (ready && !words.includes('--undo') && root !== undefined && hasDoTask(root, 'ready'))
-          return { block: true, reason: notReadyYet };
-        continue;
-      }
       if (program !== 'git') continue;
       const invocation = gitInvocation(words, dir);
       if (invocation === undefined) continue;
-      const { subcommand, args, cwd } = invocation;
-      const reason = gitReason(subcommand, args, cwd, env);
+      const reason = gitReason(invocation.subcommand, invocation.args, invocation.cwd, env);
       if (reason !== undefined) return { block: true, reason };
     }
     return undefined;
