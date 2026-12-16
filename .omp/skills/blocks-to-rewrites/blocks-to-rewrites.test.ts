@@ -139,7 +139,7 @@ describe('settle', () => {
   });
 
   it('leaves a row alone when no replay exists for its extension', async () => {
-    const settled = await settle(row('refuse-an-edit-before-an-answer', 'pnpm add x'));
+    const settled = await settle(row('ask-before-an-architecture-change', 'pnpm add x'));
     assert.equal(settled.verdict, 'failed');
   });
 });
