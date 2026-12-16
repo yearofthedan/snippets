@@ -23,13 +23,13 @@ The plan and each block's notes live under the agent directory that `omp config 
 3. **Name the tools.** The skills, project tasks, hooks and agents the steps need.
 4. **Cut blocks.** Group the steps into blocks of a few commits, each reviewable on its own. Order blocks by dependency and risk: refactors first, a decision before what rests on it. Each block names its steps and why it sits where it does: "block 1 splits the store, so steps 4 and 6 land on a clean seam".
 5. **Get it reviewed.** Send the plan to an agent for feedback on the approach. Where a step crosses a trust boundary (input, storage, network, sign-in, an adapter), edits config, or adds a package, send it to another agent for a STRIDE review too. Give each the plan and the repo, not this conversation, and weigh each point on its merits.
-6. **Ask only what is open.** A design, product or implementation question still open goes to the builder, and its part waits for the answer. With none, start.
+6. **Get the builder's go.** Show the builder the reviewed plan: the narrative, the blocks, the model changes and the decisions. Ask any design, product or implementation question still open. Start building once the builder approves the plan.
 
 The plan and notes are working files: what lasts goes into decision records, model changes, scenarios and commits.
 
 ## Build, one block at a time
 
-1. **Set up the block** as `landing-a-block` says. Make the block's model changes there yourself, with the builder's yes, and commit them.
+1. **Set up the block** as `landing-a-block` says. Make the block's model changes there yourself, as the approved plan names them, and commit them.
 2. **Dispatch** `execution-agent` with the block, the plan file, its notes file and the directory to build in.
 3. **Read the notes when it returns.** Check that each test shows its red before its green. A stop goes to the builder before the block is dispatched again.
 4. **Review the block.** Have the `reviewer` agent check the block's commit range against the plan, and `prose-reviewer` check its prose. Dispatch `execution-agent` again with both sets of findings.
