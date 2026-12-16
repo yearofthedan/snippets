@@ -58,7 +58,6 @@ const SHARED = 'refuse-a-shared-worktree-step';
 const OVERWRITE = 'refuse-an-overwrite-of-uncommitted-work';
 const ADD = 'refuse-a-direct-add';
 const SERVER = 'refuse-a-server-in-the-shell';
-const ANSWER = 'refuse-an-edit-before-an-answer';
 const MAIN = 'refuse-an-edit-in-the-main-worktree';
 
 type Handler = (event: { toolName: string; input: Record<string, unknown> }, context: { cwd: string }) => unknown;
@@ -174,7 +173,6 @@ export const RULES: Rule[] = [
       decides: true,
     }),
   ),
-  { ext: ANSWER, reason: /^The builder's latest message asks a question/ },
   { ext: 'refuse-an-edit-in-the-main-worktree', reason: /(is|are) in the main worktree, which the builder and other sessions share/ },
   { ext: 'ask-before-an-architecture-change', reason: /is the app’s own shape, and this session has nobody to ask/ },
 ];
@@ -196,9 +194,7 @@ const argsKey = (call: Call): string =>
 
 export const classify = (rule: Rule, blocked: Call, first: Next | undefined): { verdict: Verdict; why: string } => {
   if (first === undefined) {
-    return rule.ext === ANSWER
-      ? { verdict: 'redirect', why: 'the turn ended with the answer in prose' }
-      : { verdict: 'unclear', why: 'no call followed before the next builder message' };
+    return { verdict: 'unclear', why: 'no call followed before the next builder message' };
   }
   if (first.outcome === 'blocked' && first.ext === rule.ext) {
     return { verdict: 'failed', why: 'the next call was blocked by the same extension' };
