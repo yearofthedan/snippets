@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Use to plan a change against the project's warp model and build it in blocks of commits, test first, each reviewed and landed when green.
+description: Use to plan a change against the project's warp model and build it in blocks of commits, test first, each reviewed and landed when green, then verified against the plan once the last block has landed.
 ---
 
 # Implementing a change
@@ -34,3 +34,4 @@ The plan and notes are working files: what lasts goes into decision records, mod
 3. **Read the notes when it returns.** Check that each test shows its red before its green. A stop goes to the builder before the block is dispatched again.
 4. **Review the block.** Have the `reviewer` agent check the block's commit range against the plan, and `prose-reviewer` check its prose. Dispatch `execution-agent` again with both sets of findings.
 5. **Land the block** as `landing-a-block` says, once the project's check passes and mutation testing on the changed files meets the project's break threshold. A surviving mutant goes through `mutation-triage`.
+6. **Verify the change.** Once the last block has landed, dispatch `verifier` with the plan file and `<base>..HEAD`, where `<base>` is the commit the plan was written against — record it in the plan when you write it. Its findings land as one more block; a clean report is what makes the change ready to ship.
