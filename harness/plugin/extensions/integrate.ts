@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync,
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-// The `integrate` tool writes the ship requests that harness/README.md's "Shipping from the worker" describes.
+// The `integrate` tool writes the ship requests that ../../README.md's "Shipping from the worker" describes.
 // Answers reach the session as messages; only a `done` request waits for its own answer.
 
 type Answer = { result?: string; reason?: string; commit?: string; by?: number };
@@ -63,7 +63,7 @@ export const sendRequest = (cwd: string, folders: Folders, done: boolean, now: n
     return {
       sent: false,
       text: done
-        ? 'No watcher is answering for this repo. Tell the builder the change is ready to ship from this branch with `harness ship`.'
+        ? 'No watcher is answering for this repo, so nothing was sent. Tell the builder the change is ready to ship from this branch with `harness ship`.'
         : 'No watcher is answering for this repo, so nothing was sent. Carry on: the builder ships this branch with `harness ship`.',
     };
   }

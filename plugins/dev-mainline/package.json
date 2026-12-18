@@ -1,14 +1,6 @@
 {
   "name": "dev-mainline",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "type": "module",
-  "omp": {
-    "extensions": [
-      "./extensions/integrate.ts"
-    ]
-  },
-  "scripts": {
-    "test": "node --test 'extensions/*.test.ts'"
-  }
+  "type": "module"
 }

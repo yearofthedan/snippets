@@ -5,7 +5,7 @@ description: Use when implement sets up, lands or finishes a block in a checkout
 
 # Landing a block in the checkout
 
-For the main session running `implement` in a checkout that holds one change, such as a harness worker's.
+For the main session running `implement` in a checkout that holds one change. Blocks ship through an `integrate` tool where one is installed; without one, the builder ships the branch.
 
 ## Set up
 
@@ -13,8 +13,8 @@ Build the block in the checkout this session runs in, on the branch it is on. Di
 
 ## Land
 
-A block lands when its commits are on that branch and the project's check passes on them. Then call the `integrate` tool. It rebases the branch onto `origin/main`, asks the host to ship it and returns, so set up the next block while it ships. Its answer arrives as a message. Fix a failure in the block being built: the next `integrate` carries the fix. When a rebase stops on a conflict, resolve it, run the check again and call `integrate` again. When it says no watcher is answering, carry on: the builder ships the branch.
+A block lands when its commits are on that branch and the project's check passes on them. Then call `integrate`. It rebases the branch onto `origin/main`, asks for the branch to be shipped and returns, so set up the next block while it ships. Its answer arrives as a message. Fix a failure in the block being built: the next `integrate` carries the fix. When a rebase stops on a conflict, resolve it, run the check again and call `integrate` again. When it sends nothing, carry on: the builder ships the branch.
 
 ## Finish
 
-Once the verifier's report is clean, call `integrate` with `done`. It waits for the host. When the change ships, the worker ends. A failure comes back as its result: fix it in a new commit, run the check, and call `integrate` with `done` again. When no watcher is answering, tell the builder the change is ready to ship from this branch.
+Once the verifier's report is clean, call `integrate` with `done`. It waits until the change ships, and then this session ends. A failure comes back as its result: fix it in a new commit, run the check, and call `integrate` with `done` again. When it sends nothing, tell the builder the change is ready to ship from this branch.
