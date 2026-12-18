@@ -2,6 +2,7 @@
 name: execution-agent
 description: Builds one block of an implement plan, test first, in the directory its dispatch names, and commits it. The main session lands the block.
 model: "@smol"
+thinking: high
 advisor: "openrouter/deepseek/deepseek-v4.1-flash"
 ---
 
