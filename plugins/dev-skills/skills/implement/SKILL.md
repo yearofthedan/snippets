@@ -7,7 +7,7 @@ description: Use to plan a change against the project's warp model and build it 
 
 For the main session, building a change the builder has described in a repo that declares its modules in `warp.yaml`. This session plans, reviews and lands each block; `execution-agent` builds it.
 
-Each block is set up and landed as the `landing-a-block` skill says. Before planning, check that `omp skill list` holds exactly one `landing-a-block`, bare or as `<plugin>/landing-a-block`. If it doesn't, stop and tell the builder which ones you found.
+Each block is set up and landed, and the change finished, as the `landing-a-block` skill says. Before planning, check that `omp skill list` holds exactly one `landing-a-block`, bare or as `<plugin>/landing-a-block`. If it doesn't, stop and tell the builder which ones you found.
 
 The plan and each block's notes live under the agent directory that `omp config path` prints, in `implement/<repo>/<change>/`: `plan.md`, and `<block>.md` for each block's notes.
 
@@ -34,4 +34,4 @@ The plan and notes are working files: what lasts goes into decision records, mod
 3. **Read the notes when it returns.** Check that each test shows its red before its green. A stop goes to the builder before the block is dispatched again.
 4. **Review the block.** Have the `reviewer` agent check the block's commit range against the plan, and `prose-reviewer` check its prose. Dispatch `execution-agent` again with both sets of findings.
 5. **Land the block** as `landing-a-block` says, once the project's check passes and mutation testing on the changed files meets the project's break threshold. A surviving mutant goes through `mutation-triage`.
-6. **Verify the change.** Once the last block has landed, dispatch `verifier` with the plan file and `<base>..HEAD`, where `<base>` is the commit the plan was written against — record it in the plan when you write it. Its findings land as one more block; a clean report is what makes the change ready to ship.
+6. **Verify the change.** Once the last block has landed, dispatch `verifier` with the plan file and `<base>..HEAD`, where `<base>` is the commit the plan was written against — record it in the plan when you write it. Its findings land as one more block. A clean report finishes the change, as `landing-a-block` says.
