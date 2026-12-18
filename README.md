@@ -122,19 +122,17 @@ Extensions, declared in the plugin's [`package.json`](./plugins/dev-worktree/pac
   branch switch in the main worktree and a worktree started from local `main`
 
 ### [dev-mainline](./plugins/dev-mainline)
-A plugin for a checkout that holds one change, such as a [harness](./harness) worker's.
+A plugin for a checkout that holds one change.
 
 - [`landing-a-block`](./plugins/dev-mainline/skills/landing-a-block/SKILL.md) — builds each block on the checkout's
-  own branch, lands it as commits there and asks the harness host to ship them, then ships the finished change with
-  `integrate`'s `done`
+  own branch and lands it as commits there; where an `integrate` tool is installed, asks it to ship each block and
+  then the finished change
 
-Extensions, declared in the plugin's [`package.json`](./plugins/dev-mainline/package.json):
+### [harness-worker](./harness/plugin)
+The [harness](./harness)'s plugin, installed only in its workers.
 
-- [`integrate`](./plugins/dev-mainline/extensions/integrate.ts) — a tool that rebases the branch onto `origin/main`
-  and asks the harness host to ship it, as the harness's
-  [Shipping from the worker](./harness/README.md#shipping-from-the-worker) says. Each answer from the host reaches the
-  session as a message: a failure at the agent's next step, any other answer at its next turn. Only a `done` request
-  waits for its answer.
+- [`integrate`](./harness/plugin/extensions/integrate.ts) — a tool that asks the harness host to ship the worker's
+  branch, as [Shipping from the worker](./harness/README.md#shipping-from-the-worker) describes
 
 ### Installing, testing and versioning the plugins
 The plugins are published from this repo's marketplace
@@ -151,7 +149,7 @@ curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/
 Run it again to update. After it installs or upgrades anything, start a new omp session: hooks and extensions load
 only at session start.
 
-`npm test --prefix plugins/<plugin>` runs a plugin's tests. Each change to a plugin bumps its `version` in the same
+`npm test --prefix <folder>` runs a plugin's tests, from `plugins/<plugin>`, or `harness/plugin` for harness-worker. Each change to a plugin bumps its `version` in the same
 commit, as [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) says.
 
 ## Licence

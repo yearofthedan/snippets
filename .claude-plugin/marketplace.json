@@ -17,6 +17,11 @@
       "name": "dev-mainline",
       "description": "Mainline workflow for a checkout that holds one change: landing work as commits on the checkout's branch",
       "source": "./plugins/dev-mainline"
+    },
+    {
+      "name": "harness-worker",
+      "description": "The harness worker's integrate tool, which asks the harness host to ship the worker's branch",
+      "source": "./harness/plugin"
     }
   ]
 }
