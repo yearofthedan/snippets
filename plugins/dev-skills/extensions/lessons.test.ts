@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readFileSync } from 'node:fs';
-import lessons, { type ContextResult, type Extension, type Message, captureTest, inboxReminder } from './lessons.ts';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import lessons, { type ContextResult, type Extension, type Message, captureTest, inboxes, inboxReminder } from './lessons.ts';
 
 type Handler = (event: { messages: Message[] }, context: { agent: { kind: string } }) => unknown;
 
@@ -75,5 +77,30 @@ describe('the assess reminder', () => {
 
   it('speaks once the oldest incident is a week old', () => {
     assert.match(inboxReminder(inbox('2026-10-24', '2026-10-18'), now) ?? '', /the oldest from 2026-10-18/);
+  });
+});
+
+describe('the inboxes to assess', () => {
+  const machine = () => {
+    const home = mkdtempSync(join(tmpdir(), 'lessons-'));
+    const lessons = join(home, 'agent', 'lessons');
+    mkdirSync(lessons, { recursive: true });
+    return { home, lessons };
+  };
+
+  it("are only the agent's own inbox when there is no sources file", () => {
+    const { home, lessons } = machine();
+    writeFileSync(join(lessons, 'inbox.md'), '');
+    assert.deepEqual(inboxes(lessons, home), [join(lessons, 'inbox.md')]);
+  });
+
+  it('add every file that a line of sources matches, with ~ as the home folder', () => {
+    const { home, lessons } = machine();
+    for (const change of ['a', 'b']) {
+      mkdirSync(join(home, 'shared', change), { recursive: true });
+      writeFileSync(join(home, 'shared', change, 'inbox.md'), '');
+    }
+    writeFileSync(join(lessons, 'sources'), '# other inboxes\n~/shared/*/inbox.md\n\n');
+    assert.deepEqual(inboxes(lessons, home).toSorted(), [join(home, 'shared/a/inbox.md'), join(home, 'shared/b/inbox.md')]);
   });
 });

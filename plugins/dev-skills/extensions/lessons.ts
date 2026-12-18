@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -26,6 +26,15 @@ export const inboxReminder = (inboxText: string, now: Date): string | undefined 
   return `${dates.length} lesson incidents are waiting, the oldest from ${oldest}: run /skill:lessons to assess them.`;
 };
 
+export const inboxes = (lessonsDirectory: string, home: string): string[] => {
+  const sources = join(lessonsDirectory, 'sources');
+  const patterns = existsSync(sources)
+    ? readFileSync(sources, 'utf8').split('\n').map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('#'))
+    : [];
+  const found = patterns.flatMap((pattern) => globSync(pattern.replace(/^~(?=\/)/, home)));
+  return [join(lessonsDirectory, 'inbox.md'), ...found].filter((file) => existsSync(file));
+};
+
 export const captureTest = (skillText: string): string => {
   const test = /^### When to capture\n+([\s\S]*?)\n+#/m.exec(skillText)?.[1];
   if (test === undefined) throw new Error('skills/lessons/SKILL.md has no "### When to capture" section');
@@ -36,7 +45,8 @@ export default function lessons(pi: Extension): void {
   /* shortcut: a named profile (`omp --profile`) keeps its agent directory elsewhere, so its sessions read and point
      at the default one; resolve the active directory once a profile is used for real work. */
   const agentDirectory = process.env.PI_CODING_AGENT_DIR ?? join(homedir(), '.omp', 'agent');
-  const inbox = join(agentDirectory, 'lessons', 'inbox.md');
+  const lessonsDirectory = join(agentDirectory, 'lessons');
+  const inbox = join(lessonsDirectory, 'inbox.md');
   const note = {
     role: 'user',
     content: [
@@ -48,8 +58,9 @@ export default function lessons(pi: Extension): void {
   };
 
   pi.on('session_start', (_event, context) => {
-    if (context.agent?.kind === 'sub' || !existsSync(inbox)) return;
-    const reminder = inboxReminder(readFileSync(inbox, 'utf8'), new Date());
+    if (context.agent?.kind === 'sub') return;
+    const waiting = inboxes(lessonsDirectory, homedir()).map((file) => readFileSync(file, 'utf8')).join('\n');
+    const reminder = inboxReminder(waiting, new Date());
     if (reminder !== undefined) context.ui?.notify?.(reminder, 'info');
   });
 

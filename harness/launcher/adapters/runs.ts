@@ -15,6 +15,7 @@ export const runFiles = (home: string): RunStore => {
   const outbox = (id: ChangeId) => join(dir(id), 'out');
   const inbox = (id: ChangeId) => join(dir(id), 'in');
   const logFile = (id: ChangeId) => join(dir(id), 'log.jsonl');
+  const shared = ({ repo, change }: ChangeId) => join(home, 'shared', repo, change);
 
   return {
     changes: () => folders(runs).flatMap((repo) => folders(join(runs, repo)).map((change) => ({ repo, change })))
@@ -34,11 +35,12 @@ export const runFiles = (home: string): RunStore => {
 
     inbox,
 
-    hasOutbox: (id) => existsSync(outbox(id)),
+    shared,
 
-    makeInboxAndOutbox(id) {
-      mkdirSync(outbox(id), { recursive: true });
-      mkdirSync(inbox(id), { recursive: true });
+    hasRunFolders: (id) => [outbox(id), inbox(id), shared(id)].every((folder) => existsSync(folder)),
+
+    makeRunFolders(id) {
+      for (const folder of [outbox(id), inbox(id), shared(id)]) mkdirSync(folder, { recursive: true });
     },
 
     ships: (id) => existsSync(logFile(id))

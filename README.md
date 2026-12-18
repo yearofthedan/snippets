@@ -91,8 +91,9 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
 - [`lessons`](./plugins/dev-skills/extensions/lessons.ts) — ends each request with a `<system-reminder>` holding the
   skill's "When to capture" test, read from `skills/lessons/SKILL.md`, so the main session captures an incident before
   it replies. The reminder goes in the request only, after everything else, so the saved session never holds it and
-  the cached prefix is unchanged. At session start, it says when incidents are waiting to be assessed. The record
-  stays on the machine, in `lessons/` under the agent directory.
+  the cached prefix is unchanged. At session start, it says when incidents are waiting to be assessed, in its own
+  inbox and in each inbox that a line of the skill's `sources` file matches. The record stays on the machine, in `lessons/` under the agent
+  directory.
 - [`refuse-a-skipped-check`](./plugins/dev-skills/extensions/refuse-a-skipped-check.ts) — refuses a commit that
   skips or lacks the pre-commit hook, a push that skips the pre-push hook, and a push, commit or check task piped
   into another command, which hides its exit status. Which pushes a repo accepts is its own pre-push hook's call.
@@ -133,6 +134,8 @@ The [harness](./harness)'s plugin, installed only in its workers.
 
 - [`integrate`](./harness/plugin/extensions/integrate.ts) — a tool that asks the harness host to ship the worker's
   branch, as [Shipping from the worker](./harness/README.md#shipping-from-the-worker) describes
+- [`share-lessons`](./harness/plugin/extensions/share-lessons.ts) — keeps the worker's lessons in its shared folder,
+  as [The shared folder](./harness/README.md#the-shared-folder) describes
 
 ### Installing, testing and versioning the plugins
 The plugins are published from this repo's marketplace

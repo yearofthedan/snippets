@@ -9,8 +9,9 @@ export type RunStore = {
   dir(id: ChangeId): string;
   outbox(id: ChangeId): string;
   inbox(id: ChangeId): string;
-  hasOutbox(id: ChangeId): boolean;
-  makeInboxAndOutbox(id: ChangeId): void;
+  shared(id: ChangeId): string;
+  hasRunFolders(id: ChangeId): boolean;
+  makeRunFolders(id: ChangeId): void;
   ships(id: ChangeId): Ship[];
   logShip(id: ChangeId, ship: Ship): void;
   keepHistory(id: ChangeId, agent: Buffer): string;

@@ -11,8 +11,9 @@ The record is local to this machine, in `lessons/` under the agent directory tha
 
 - `inbox.md`: incidents waiting to be assessed, appended to as they happen.
 - `lessons.md`: the lessons, each with its incidents and tripwire.
+- `sources`: optional. Each line is a glob naming other inboxes to assess with this one, for example `~/elsewhere/*/inbox.md`. `~` stands for the home folder, and a line starting `#` is a comment.
 
-Create either file when it is missing.
+Create `inbox.md` or `lessons.md` when it is missing.
 
 ## Capture
 
@@ -36,7 +37,7 @@ Record the impact as facts and the waste as an estimate. Severity is set when th
 
 ## Assess
 
-Run when the builder asks, or when the session-start notice says incidents are waiting. Read all of `inbox.md` and `lessons.md` first, then for each incident:
+Run when the builder asks, or when the session-start notice says incidents are waiting. First read all of `lessons.md`, `inbox.md` and each inbox that a line of `sources` matches. Then, for each incident:
 
 1. **Match it to a lesson.** It belongs to an existing lesson when the same principle would have caught it, however different the details. Otherwise write a new lesson: one sentence stating the principle, not the incident.
 2. **Set the lesson's kind.** `practice` when it would hold in any repository, or the repository's name when it rests on that repository's code, tests or conventions.
@@ -48,7 +49,7 @@ Run when the builder asks, or when the session-start notice says incidents are w
    | Medium | A wrong claim or result reached the builder or a pull request before it was caught |
    | Low | Time lost or rework, caught inside the session |
 
-4. **Move the incident** under its lesson in `lessons.md` and delete it from `inbox.md`.
+4. **Move the incident** under its lesson in `lessons.md` and delete it from the inbox it came from.
 
 Then drop each incident older than 30 days, and each lesson left with none.
 
