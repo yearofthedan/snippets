@@ -25,6 +25,8 @@ const worker = () => {
   git(root, 'clone', '-q', '--bare', seed, mirror);
   const work = join(root, 'work');
   git(root, 'clone', '-q', mirror, work);
+  git(work, 'config', 'user.name', 't');
+  git(work, 'config', 'user.email', 't@t');
   const folders: Folders = { outbox: join(root, 'out'), inbox: join(root, 'in') };
   mkdirSync(folders.outbox);
   mkdirSync(folders.inbox);
