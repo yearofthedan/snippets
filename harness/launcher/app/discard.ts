@@ -1,4 +1,5 @@
 import { alreadyShipped, type RunRecord } from '../domain/run.ts';
+import { addLessonsToHost } from './lessons.ts';
 import { load } from './load.ts';
 import type { Setup } from './setup.ts';
 
@@ -22,6 +23,7 @@ export const discard = (setup: Setup, id: string, options: { yes?: boolean } = {
     setup.say(`${id} kept; harness discard ${id} --yes drops it anyway`);
     return;
   }
+  addLessonsToHost(setup, id);
   setup.tokens.revoke(container);
   runtime.removeRelays(`${record.repo}/${record.change}`);
   if (runtime.state(container) !== undefined) runtime.remove(container);

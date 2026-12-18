@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterFailure, afterShip, leaseFor, retriesRefusedPush, type Ship } from '../domain/run.ts';
 import { writeAnswer } from '../requests.ts';
 import { corepackCache, pnpmCache, pnpmStore } from '../runtime.ts';
+import { addLessonsToHost } from './lessons.ts';
 import { load } from './load.ts';
 import { environmentAt, type Setup, scratch, step } from './setup.ts';
 import { agentFiles, argv, pack, shown } from './worker-container.ts';
@@ -160,6 +161,7 @@ const answer = (setup: Setup, id: string, n: number, body: Record<string, unknow
 export const retire = (setup: Setup, id: string) => {
   const { runtime } = setup;
   const { changeId, container } = load(setup, id);
+  addLessonsToHost(setup, id);
   const history = setup.runs.keepHistory(changeId, runtime.exec(container, ['sh', '-c', agentFiles]));
   setup.say(`${id}'s agent lessons, sessions and ship log are in ${history}`);
   setup.tokens.revoke(container);

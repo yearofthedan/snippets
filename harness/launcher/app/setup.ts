@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { Tools } from '../domain/run.ts';
 import type { CheckedEnvironment, Environment } from '../environment.ts';
 import type { Git } from '../ports/git.ts';
+import type { HostLessons } from '../ports/host-lessons.ts';
 import type { Run } from '../ports/process.ts';
 import type { RunStore } from '../ports/runs.ts';
 import type { WorkerTokens } from '../ports/worker-tokens.ts';
@@ -22,6 +23,7 @@ export type Setup = {
   git: Git;
   tokens: WorkerTokens;
   runs: RunStore;
+  lessons: HostLessons;
   models: string[];
   settings: () => string;
   identity: () => Identity | undefined;

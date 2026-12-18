@@ -17,12 +17,12 @@ root:
             modules:
               tests: { files: '*.test.ts', of: [self], dependencies: ['node:assert', 'node:test'] }
         ports:
-          description: "What a worker's life needs from the host: running host commands, its git, the files each run keeps and the gateway's worker tokens"
+          description: "What a worker's life needs from the host: running host commands, its git, the files each run keeps, the gateway's worker tokens and the host's lessons inbox"
           dir: ports
           dependencies: [domain]
           exposes: all
         adapters:
-          description: "The host's side of each port: git through the command line, run files and worker tokens under the harness home, and starting, finding and stopping the broker and watcher processes"
+          description: "The host's side of each port: git through the command line, run files and worker tokens under the harness home, the lessons inbox in omp's agent directory, and starting, finding and stopping the broker and watcher processes"
           dir: adapters
           dependencies: [domain, gateway, ports, watch, 'node:child_process', 'node:crypto', 'node:fs', 'node:net', 'node:os', 'node:path']
           exposes: all

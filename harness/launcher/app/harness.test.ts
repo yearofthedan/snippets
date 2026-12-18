@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { workerTokensFile } from '../adapters/worker-tokens.ts';
 import { hostGit } from '../adapters/git.ts';
+import { ompLessonsInbox } from '../adapters/host-lessons.ts';
 import { runFiles } from '../adapters/runs.ts';
 import { harness, type Identity } from './harness.ts';
 import type { Command } from '../environment.ts';
@@ -187,6 +188,7 @@ const machine = (answers: boolean[] = []) => {
     forwardPorts: [] as number[], postCreate: ['true'] as Command[], built: [] as string[], layer: 'layer1',
     refusal: undefined as string | undefined,
   };
+  const hostOmp = { broken: false };
   const h = harness({
     run,
     environment: {
@@ -210,6 +212,10 @@ const machine = (answers: boolean[] = []) => {
     git: hostGit(commands, home),
     tokens: workerTokensFile(join(home, 'gateway', 'clients.json')),
     runs: runFiles(home),
+    lessons: ompLessonsInbox(() => {
+      if (hostOmp.broken) throw new Error('omp config path exited with 1');
+      return join(root, 'host-omp');
+    }),
     models: ['anthropic/*', 'openrouter/*', 'anthropic/claude-x'],
     workerImage: 'worker',
     proxyImage: 'proxy',
@@ -223,6 +229,12 @@ const machine = (answers: boolean[] = []) => {
   };
   return {
     root, remote, runtime, said, home, h, work, commit, current, author, environment, clients: join(home, 'gateway', 'clients.json'),
+    hostOmp, hostInbox: join(root, 'host-omp', 'lessons', 'inbox.md'),
+    capture: (change: string, entries: string) => {
+      const lessons = join(runtime.containers.get(`harness-repo-${change}`) ?? '', 'home/.omp/agent/lessons');
+      mkdirSync(lessons, { recursive: true });
+      writeFileSync(join(lessons, 'inbox.md'), entries);
+    },
   };
 };
 
@@ -429,12 +441,61 @@ describe('discard', () => {
     assert.equal(existsSync(join(home, 'runs/repo/a')), false);
   });
 
-  it('drops a change whose container is already gone once confirmed', () => {
-    const { h, remote, home, runtime } = machine([true]);
+  it('drops a change whose container is already gone once confirmed, saying its lessons are lost', () => {
+    const { h, remote, home, runtime, said } = machine([true]);
     h.start({ repo: 'repo' }, { from: remote, name: 'a' });
     runtime.containers.clear();
     h.discard('a');
     assert.equal(existsSync(join(home, 'runs/repo/a')), false);
+    assert.ok(said.includes("repo/a's lessons are lost: its worker can't be read"));
+  });
+
+  it("adds the worker's lesson incidents to the host inbox, each marked with its worker", () => {
+    const { h, remote, capture, hostInbox, said } = machine();
+    h.start({ repo: 'repo' }, { from: remote, name: 'a' });
+    capture('a', '## 2026-12-18 · repo · s1\n- **What went wrong:** one\n\n## 2026-12-18 · repo · s1\n- **What went wrong:** two\n');
+    h.discard('a');
+    assert.equal(readFileSync(hostInbox, 'utf8'), '## 2026-12-18 · repo · s1\n- **Worker:** repo/a\n- **What went wrong:** one\n\n'
+      + '## 2026-12-18 · repo · s1\n- **Worker:** repo/a\n- **What went wrong:** two\n');
+    assert.ok(said.includes(`added repo/a's 2 lesson incidents to ${hostInbox}`));
+  });
+
+  it("appends a worker's incidents after those already in the host inbox", () => {
+    const { h, remote, capture, hostInbox } = machine();
+    mkdirSync(dirname(hostInbox), { recursive: true });
+    writeFileSync(hostInbox, '## 2026-12-17 · warp · s0\n- **What went wrong:** earlier\n');
+    h.start({ repo: 'repo' }, { from: remote, name: 'a' });
+    capture('a', '## 2026-12-18 · repo · s1\n');
+    h.discard('a');
+    assert.equal(readFileSync(hostInbox, 'utf8'), '## 2026-12-17 · warp · s0\n- **What went wrong:** earlier\n\n'
+      + '## 2026-12-18 · repo · s1\n- **Worker:** repo/a\n');
+  });
+
+  it('starts a stopped worker to read its lessons before removing it', () => {
+    const { h, remote, runtime, capture, hostInbox } = machine([true]);
+    h.start({ repo: 'repo' }, { from: remote, name: 'a' });
+    capture('a', '## 2026-12-18 · repo · s1\n');
+    runtime.stopped.add('harness-repo-a');
+    h.discard('a');
+    assert.match(readFileSync(hostInbox, 'utf8'), /Worker:\*\* repo\/a/);
+    assert.equal(runtime.containers.size, 0);
+  });
+
+  it('keeps the worker when its lessons cannot be added to the host inbox', () => {
+    const { h, remote, runtime, capture, hostOmp, clients } = machine();
+    h.start({ repo: 'repo' }, { from: remote, name: 'a' });
+    capture('a', '## 2026-12-18 · repo · s1\n');
+    hostOmp.broken = true;
+    assert.throws(() => h.discard('a'), /repo\/a is kept because its lessons could not be added to the host's lessons inbox \(omp config path/);
+    assert.equal(runtime.containers.size, 1);
+    assert.deepEqual(workerTokensFile(clients).admitted(), ['harness-repo-a']);
+  });
+
+  it('leaves the host inbox alone when the worker captured nothing', () => {
+    const { h, remote, hostInbox } = machine();
+    h.start({ repo: 'repo' }, { from: remote, name: 'a' });
+    h.discard('a');
+    assert.equal(existsSync(hostInbox), false);
   });
 });
 
@@ -627,12 +688,10 @@ describe('a request from the worker', () => {
     assert.equal(git(remote, 'show', 'main:notes.md'), 'one');
   });
 
-  it('retires the worker after shipping a done request, keeping its agent files and ship log', () => {
-    const { h, remote, commit, work, home, runtime, clients } = machine();
+  it('retires the worker after shipping a done request, keeping its agent files and ship log and adding its lessons to the host inbox', () => {
+    const { h, remote, commit, work, home, runtime, clients, capture, hostInbox } = machine();
     h.start({ repo: 'repo' }, { from: remote, name: 'a' });
-    const lessons = join(runtime.containers.get('harness-repo-a') ?? '', 'home/.omp/agent/lessons');
-    mkdirSync(lessons, { recursive: true });
-    writeFileSync(join(lessons, 'inbox.md'), '## 2026-12-18\n');
+    capture('a', '## 2026-12-18\n');
     commit('a', 'two\n');
     send(work('a'), join(home, 'runs/repo/a'), 1, true);
     assert.equal(h.ship('a', { request: 1 }), true);
@@ -643,6 +702,7 @@ describe('a request from the worker', () => {
     const history = join(home, 'history/repo/a');
     assert.match(readFileSync(join(history, 'log.jsonl'), 'utf8'), /"result":"shipped"/);
     assert.match(read('tar', ['-t', '-f', join(history, 'agent.tar')]), /lessons\/inbox\.md/);
+    assert.equal(readFileSync(hostInbox, 'utf8'), '## 2026-12-18\n- **Worker:** repo/a\n');
   });
 
   it('ends a worker on a done request with nothing left to ship', () => {

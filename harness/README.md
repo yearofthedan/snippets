@@ -178,6 +178,14 @@ refuses the push to `main`, and the reason then names `--branch`.
 `--yes` skips the question. It removes the worker's token from `clients.json`, which the gateway rereads every 10
 seconds.
 
+When a worker ends, by `discard` or by a `done` request, the host copies its
+[lesson](../plugins/dev-skills/skills/lessons/SKILL.md) incidents into the host's own lessons inbox, so one assessment
+covers every worker. It appends each incident to `lessons/inbox.md` in the agent directory that `omp config path`
+prints, with a `- **Worker:** <repo>/<change>` line under its heading. `discard` starts a stopped worker so it can read
+the worker's inbox, and says when a worker can't be read and its lessons are lost. When the host inbox can't be
+written, `discard` and `done` report the error and leave the worker running; after `done`, its commits are already on
+`main`.
+
 ## Shipping from the worker
 
 A worker asks the host to ship by writing to request folders mounted from its run. dev-mainline's
@@ -212,9 +220,9 @@ When an attempt leaves a worker `stuck`, it posts a macOS notification.
 
 `ship --request <n>` reads only regular files from `out/`, checks the bundle against the mirror, and answers `shipped`,
 `failed` or `stuck` in `in/<n>.json`. A request with `"done": true` ends the worker once its commits are on `main`, and
-its bundle may be left out when there is nothing more to ship. It answers `done`, keeps the worker's lessons, sessions
-and `implement` notes as `agent.tar` and its `log.jsonl` in `~/.harness/history/<repo>/<change>/`, then removes the
-worker, its token and its run.
+its bundle may be left out when there is nothing more to ship. It answers `done`, adds the worker's lesson incidents to
+the host inbox as described under `discard`, keeps the worker's lessons, sessions and `implement` notes as `agent.tar`
+and its `log.jsonl` in `~/.harness/history/<repo>/<change>/`, then removes the worker, its token and its run.
 
 `refresh` moves a worker onto a new container when its image has changed or its container lacks the request mounts.
 

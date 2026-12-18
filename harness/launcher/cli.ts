@@ -10,6 +10,7 @@ import { alive } from './adapters/processes.ts';
 import { watcherHost } from './adapters/watcher-host.ts';
 import { workerTokensFile } from './adapters/worker-tokens.ts';
 import { hostGit } from './adapters/git.ts';
+import { ompLessonsInbox } from './adapters/host-lessons.ts';
 import { runFiles } from './adapters/runs.ts';
 import { harness, type Identity, missingIdentityFix, type Plugin } from './app/harness.ts';
 import { repoSource } from './domain/change.ts';
@@ -159,6 +160,7 @@ const h = harness({
   git: hostGit(commands, home),
   tokens: workerTokensFile(join(home, 'gateway', 'clients.json')),
   runs: runFiles(home),
+  lessons: ompLessonsInbox(read),
   models: JSON.parse(readFileSync(join(import.meta.dirname, '..', 'gateway', 'models.json'), 'utf8')),
   settings: workerSettings,
   identity: hostIdentity,
