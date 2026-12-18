@@ -15,6 +15,7 @@ token. Every other credential stays on the host, and the host pushes only a chan
 | `harness-gateway` | Container on `harness` and the default network, running `omp auth-gateway` on 4000 | Model calls on a worker's behalf, checked against `~/.harness/gateway/clients.json`; the broker's token |
 | `omp auth-broker` | Host, on 127.0.0.1:8765 | Provider accounts, OAuth refresh |
 | `harness` | Host | Mirrors, run records, ship logs; pushes with your own git login |
+| `harness watch` | Host, in the background | Ships requests from workers of the repos listed in `~/.harness/auto-ship`, with your git login |
 
 Each worker image is the repo's own environment with the harness layer on top. The environment comes from the repo's
 `.devcontainer/devcontainer.json` (see [A repo's environment](#a-repos-environment)) or, for a repo without one, from
@@ -177,17 +178,67 @@ refuses the push to `main`, and the reason then names `--branch`.
 `--yes` skips the question. It removes the worker's token from `clients.json`, which the gateway rereads every 10
 seconds.
 
+## Shipping from the worker
+
+A worker asks the host to ship by writing to request folders mounted from its run. dev-mainline's
+[`integrate`](../plugins/dev-mainline/extensions/integrate.ts) tool writes these requests. The folders hold:
+
+```text
+~/.harness/runs/warp/hopeful-otter/
+├── out/            /harness/out in the worker, read-write: its requests
+│   ├── 3.json      {"done": false}
+│   └── 3.bundle    the commits the worker's origin/main lacks
+└── in/             /harness/in in the worker, read-only: the host's answers
+    ├── watching    when the watcher last saw this worker
+    ├── 3.json      {"result": "shipped", "commit": "e81f03a…", "main": "4b7a1d2…"}
+    └── 3.log       what ship printed: the rebase, postCreateCommand and the repo's check
+```
+
+`harness watch` ships these requests for the repos listed in `~/.harness/auto-ship`, one repo name a line, with `#`
+starting a comment. The dashboard's switch keeps the file's other lines and comments as written. List a repo when you
+trust its check to put a change on `main` unreviewed; every other repo ships when you run `harness ship`. The watcher
+records its pid in `~/.harness/watch.pid` and logs to `~/.harness/watch.log`:
+
+- `gateway up` starts it in the background;
+- `start` starts it when it is stopped;
+- `gateway status` reports it;
+- `gateway down` stops it once the attempt in progress ends.
+
+Every 10 seconds the watcher rewrites `in/watching` for each worker of a listed repo, and picks up requests that have no
+answer yet. It runs one `harness ship <change> --request <n>` at a time per repo, for the request that came first, and
+writes what it prints to `in/<n>.log`. When a worker has sent several, the newest carries the others' commits, and they
+are answered `carried`. Every minute it fetches each listed repo's mirror, so a worker's `origin` stays close to `main`.
+When an attempt leaves a worker `stuck`, it posts a macOS notification.
+
+`ship --request <n>` reads only regular files from `out/`, checks the bundle against the mirror, and answers `shipped`,
+`failed` or `stuck` in `in/<n>.json`. A request with `"done": true` ends the worker once its commits are on `main`, and
+its bundle may be left out when there is nothing more to ship. It answers `done`, keeps the worker's lessons, sessions
+and `implement` notes as `agent.tar` and its `log.jsonl` in `~/.harness/history/<repo>/<change>/`, then removes the
+worker, its token and its run.
+
+`refresh` moves a worker onto a new container when its image has changed or its container lacks the request mounts.
+
 ## Dashboard
 
-`harness dashboard` serves a page on `127.0.0.1:7777` (`--port` to change it) and prints its link. Each change shows
-its state, how long its container has run, the omp, Bun, Ponytail and snippets versions it runs and how often it was
-refreshed, its ships so far, why it is stuck if it is, a link to each omp session's transcript, and the actions
-refresh, ship and discard. An action runs the same `harness` command, and its output appears on the page. The page can't answer discard's question, so a discard that would lose work keeps the
-change and says so.
+`harness dashboard` serves a page on `127.0.0.1:7777` (`--port` to change it) and prints its link. The page shows:
+
+- whether the broker, gateway and watcher are running;
+- a switch per repo that adds it to or removes it from the auto-ship list
+  ([Shipping from the worker](#shipping-from-the-worker));
+- for each change: its state, how long its container has run, the omp, Bun, Ponytail and snippets versions it runs and
+  how often it was refreshed, its ships so far, and why it is stuck if it is, with the `harness attach` command to
+  inspect it;
+- each change's latest requests with their answers, each linking to what `harness ship` printed, and the live output of
+  the request being shipped;
+- a link to each omp session's transcript, and the actions refresh, ship and discard.
+
+An action runs the same `harness` command, and its output appears on the page. The page can't answer discard's
+question, so a discard that would lose work keeps the change and says so.
 
 A transcript is the session file copied out of a running worker, and rendered by the host's `omp --export`. The page loads the viewer's scripts from the web.
 
-The link carries a token that the page trades for a cookie, and every action also posts the token. The server answers
+The link carries a token that the page trades for a cookie, and every action and auto-ship switch also posts the
+token. The server answers
 only to `127.0.0.1` and `localhost` and accepts posts only from its own origin. `ship` pushes with your git login, so only
 this page can start it.
 

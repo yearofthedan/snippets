@@ -1,6 +1,6 @@
 ---
 name: landing-a-block
-description: Use when implement sets up or lands a block: each block is built in a worktree cut from origin/main and pushed to main.
+description: Use when implement sets up, lands or finishes a block: each block is built in a worktree cut from origin/main and pushed to main.
 ---
 
 # Landing a block from a worktree
@@ -14,3 +14,7 @@ Make a worktree on a block branch, cut from the remote's `main`: `git fetch orig
 ## Land
 
 Push from the block's worktree with `git push origin HEAD:main`. If the push is refused because `main` moved, fetch, rebase the block onto `origin/main`, run the check again, and push.
+
+## Finish
+
+Once the verifier's report is clean, tell the builder the change is on `main`.
