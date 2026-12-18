@@ -29,4 +29,4 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - run: node --test 'harness/launcher/*.test.ts'
+      - run: node --test 'harness/launcher/**/*.test.ts'
