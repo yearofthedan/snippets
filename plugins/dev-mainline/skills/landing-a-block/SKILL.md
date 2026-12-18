@@ -1,6 +1,6 @@
 ---
 name: landing-a-block
-description: Use when implement sets up or lands a block in a checkout that holds one change.
+description: Use when implement sets up, lands or finishes a block in a checkout that holds one change.
 ---
 
 # Landing a block in the checkout
@@ -13,4 +13,8 @@ Build the block in the checkout this session runs in, on the branch it is on. Di
 
 ## Land
 
-A block lands when its commits are on that branch and the project's check passes on them. When the last block has landed, tell the builder the change is ready to ship from this branch.
+A block lands when its commits are on that branch and the project's check passes on them. Then call the `integrate` tool. It rebases the branch onto `origin/main`, asks the host to ship it and returns, so set up the next block while it ships. Its answer arrives as a message. Fix a failure in the block being built: the next `integrate` carries the fix. When a rebase stops on a conflict, resolve it, run the check again and call `integrate` again. When it says no watcher is answering, carry on: the builder ships the branch.
+
+## Finish
+
+Once the verifier's report is clean, call `integrate` with `done`. It waits for the host. When the change ships, the worker ends. A failure comes back as its result: fix it in a new commit, run the check, and call `integrate` with `done` again. When no watcher is answering, tell the builder the change is ready to ship from this branch.

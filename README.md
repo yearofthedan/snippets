@@ -111,7 +111,7 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
 A plugin for a checkout that several sessions share through worktrees.
 
 - [`landing-a-block`](./plugins/dev-worktree/skills/landing-a-block/SKILL.md) — builds each block in a worktree cut
-  from `origin/main` and pushes it to `main`
+  from `origin/main` and pushes it to `main`, then tells the builder the change is on `main`
 
 Extensions, declared in the plugin's [`package.json`](./plugins/dev-worktree/package.json):
 
@@ -125,7 +125,16 @@ Extensions, declared in the plugin's [`package.json`](./plugins/dev-worktree/pac
 A plugin for a checkout that holds one change, such as a [harness](./harness) worker's.
 
 - [`landing-a-block`](./plugins/dev-mainline/skills/landing-a-block/SKILL.md) — builds each block on the checkout's
-  own branch and lands it as commits there
+  own branch, lands it as commits there and asks the harness host to ship them, then ships the finished change with
+  `integrate`'s `done`
+
+Extensions, declared in the plugin's [`package.json`](./plugins/dev-mainline/package.json):
+
+- [`integrate`](./plugins/dev-mainline/extensions/integrate.ts) — a tool that rebases the branch onto `origin/main`
+  and asks the harness host to ship it, as the harness's
+  [Shipping from the worker](./harness/README.md#shipping-from-the-worker) says. Each answer from the host reaches the
+  session as a message: a failure at the agent's next step, any other answer at its next turn. Only a `done` request
+  waits for its answer.
 
 ### Installing, testing and versioning the plugins
 The plugins are published from this repo's marketplace
