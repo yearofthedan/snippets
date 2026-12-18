@@ -70,7 +70,8 @@ export const sendRequest = (cwd: string, folders: Folders, done: boolean, now: n
   git(cwd, ['fetch', '--quiet', 'origin']);
   try {
     git(cwd, ['rebase', '--quiet', 'origin/main']);
-  } catch {
+  } catch (error) {
+    if (!existsSync(git(cwd, ['rev-parse', '--path-format=absolute', '--git-path', 'rebase-merge']))) throw error;
     return {
       sent: false,
       text: 'Rebasing onto origin/main stopped on a conflict. Resolve it, run `git rebase --continue`, then the project\'s check, and call integrate again.',
