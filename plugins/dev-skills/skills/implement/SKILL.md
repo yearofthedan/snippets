@@ -22,8 +22,12 @@ The plan and each block's notes live under the agent directory that `omp config 
    A question a short probe can settle (what a library does, whether an approach works here) is probed outside the working tree, and the step cites the run.
 3. **Name the tools.** The skills, project tasks, hooks and agents the steps need.
 4. **Cut blocks.** Group the steps into blocks of a few commits, each reviewable on its own. Order blocks by dependency and risk: refactors first, a decision before what rests on it. Each block names its steps and why it sits where it does: "block 1 splits the store, so steps 4 and 6 land on a clean seam".
-5. **Get it reviewed.** Send the plan to an agent for feedback on the approach. Where a step crosses a trust boundary (input, storage, network, sign-in, an adapter), edits config, or adds a package, send it to another agent for a STRIDE review too. Give each the plan and the repo, not this conversation, and weigh each point on its merits.
-6. **Get the builder's go.** Show the builder the reviewed plan: the narrative, the blocks, the model changes and the decisions. Ask any design, product or implementation question still open. Start building once the builder approves the plan.
+5. **Check the plan.** Run three checks before anyone reviews it:
+   - **Each promise has a test.** For every behaviour a step promises, name the test or scenario that fails if the promise is false. A promise with none is a gap: give it a test in a step, or take it out of the plan.
+   - **Each path has a case.** Where a behaviour can be reached by more than one path (an input type, an engine, a combination of parameters), list each behaviour against each path. Every pair gets a test, or a line saying why it needs none.
+   - **Nothing beyond the smallest plan.** Write down the smallest change that meets the goal, then list each step, module, type or test the plan holds beyond it. Keep one only for something that exists now. Cut anything kept for later or for symmetry, or put it to the builder as follow-on work.
+6. **Get it reviewed.** Send the plan to an agent for feedback on the approach and on the three checks. Where a step crosses a trust boundary (input, storage, network, sign-in, an adapter), edits config, or adds a package, send it to another agent for a STRIDE review too. Give each the plan and the repo, not this conversation, and weigh each point on its merits.
+7. **Get the builder's go.** Show the builder the reviewed plan: the narrative, the blocks, the model changes and the decisions. Ask any design, product or implementation question still open. Start building once the builder approves the plan.
 
 The plan and notes are working files: what lasts goes into decision records, model changes, scenarios and commits.
 
@@ -32,6 +36,6 @@ The plan and notes are working files: what lasts goes into decision records, mod
 1. **Set up the block** as `landing-a-block` says. Make the block's model changes there yourself, as the approved plan names them, and commit them.
 2. **Dispatch** `execution-agent` with the block, the plan file, its notes file and the directory to build in.
 3. **Read the notes when it returns.** Check that each test shows its red before its green. A stop goes to the builder before the block is dispatched again.
-4. **Review the block.** Have the `reviewer` agent check the block's commit range against the plan, and `prose-reviewer` check its prose. Dispatch `execution-agent` again with both sets of findings.
+4. **Review the block.** Have `block-reviewer` check the block's commit range against the plan, and `prose-reviewer` check its prose. Give `block-reviewer` the plan file, the range and the directory, and `prose-reviewer` the range, and tell neither what to look for. A change with one block skips `block-reviewer`, because the verifier covers the same ground once it lands. Dispatch `execution-agent` again with the findings.
 5. **Land the block** as `landing-a-block` says, once the project's check passes and mutation testing on the changed files meets the project's break threshold. A surviving mutant goes through `mutation-triage`.
 6. **Verify the change.** Once the last block has landed, dispatch `verifier` with the plan file and `<base>..HEAD`, where `<base>` is the commit the plan was written against — record it in the plan when you write it. Its findings land as one more block. A clean report finishes the change, as `landing-a-block` says.
