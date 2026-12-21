@@ -38,7 +38,8 @@ what the host has verified on current `main`. `./do harness-setup` builds its im
 A plugin of development rules and skills.
 
 Rules load into every omp session. A repo replaces one with a file of the same name in its own
-`.omp/rules/`.
+`.omp/rules/`. Claude Code doesn't load them, so a session there follows
+[`claude-code.md`](./plugins/dev-skills/claude-code.md), which says what to read and when to run the prose review.
 
 - [`assertions`](./plugins/dev-skills/rules/assertions.md) — a claim is checked against the thing it is about, not
   a stand-in for it, before it is written down
