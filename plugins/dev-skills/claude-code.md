@@ -18,13 +18,15 @@ same name. Any other file applies as its frontmatter says: always, or to edits o
 
 Before creating or restructuring a doc page, also read [`writing-docs`](skills/writing-docs/SKILL.md).
 
-## Before opening or updating a pull request
+## Before the work lands
+
+Do this before commits go to `main` by any route, and before you open or update a pull request.
 
 1. Commit the change, then start a subagent to review it. Have it read this page and follow
    [`agents/prose-reviewer.md`](agents/prose-reviewer.md). Give it the commit range and the repository's directory, and
    don't tell it what to look for.
 2. Fix what it finds, then push.
-3. Check the pull request's title and description against [`writing`](rules/writing.md) and
+3. If there is a pull request, check its title and description against [`writing`](rules/writing.md) and
    [`durable-writing`](rules/durable-writing.md) yourself, since the commit range doesn't include them.
 
 Where you can't start a subagent, follow `prose-reviewer.md` yourself.
