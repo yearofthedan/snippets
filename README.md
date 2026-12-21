@@ -30,10 +30,6 @@ transcripts on this machine. The transcripts and everything extracted from them 
   original note; [`compare.py`](./omp-notes/compare.py) lines runs up side by side
 - [`briefs/`](./omp-notes/briefs) — narrow reviewer briefs tested with the replay
 
-### [harness](./harness)
-Runs each agent change in its own container, with a private checkout and one revocable model token, and pushes only
-what the host has verified on current `main`. `./do harness-setup` builds its images and links the `harness` launcher.
-
 ### [dev-skills](./plugins/dev-skills)
 A plugin of development rules and skills.
 
@@ -129,21 +125,12 @@ A plugin for a checkout that holds one change.
   own branch and lands it as commits there; where an `integrate` tool is installed, asks it to ship each block and
   then the finished change
 
-### [harness-worker](./harness/plugin)
-The [harness](./harness)'s plugin, installed only in its workers.
-
-- [`integrate`](./harness/plugin/extensions/integrate.ts) — a tool that asks the harness host to ship the worker's
-  branch, as [Shipping from the worker](./harness/README.md#shipping-from-the-worker) describes
-- [`share-lessons`](./harness/plugin/extensions/share-lessons.ts) — keeps the worker's lessons in its shared folder,
-  as [The shared folder](./harness/README.md#the-shared-folder) describes
-
 ### Installing, testing and versioning the plugins
 The plugins are published from this repo's marketplace
 ([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
 
-`./do setup` sets up the harness on a machine: it installs Ponytail, dev-skills and dev-worktree into omp, or, where
-they are installed, refreshes their marketplaces and upgrades whichever is behind. `./do` alone lists the tasks.
-Without a clone:
+`./do setup` installs Ponytail, dev-skills and dev-worktree into omp, or, where they are installed, refreshes their
+marketplaces and upgrades whichever is behind. `./do` alone lists the tasks. Without a clone:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/setup | sh
@@ -152,8 +139,8 @@ curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/
 Run it again to update. After it installs or upgrades anything, start a new omp session: hooks and extensions load
 only at session start.
 
-`npm test --prefix <folder>` runs a plugin's tests, from `plugins/<plugin>`, or `harness/plugin` for harness-worker. Each change to a plugin bumps its `version` in the same
-commit, as [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) says.
+`npm test --prefix <folder>` runs a plugin's tests, from `plugins/<plugin>`. Each change to a plugin bumps its
+`version` in the same commit, as [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) says.
 
 ## Licence
 
