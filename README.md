@@ -139,8 +139,9 @@ curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/
 Run it again to update. After it installs or upgrades anything, start a new omp session: hooks and extensions load
 only at session start.
 
-`npm test --prefix <folder>` runs a plugin's tests, from `plugins/<plugin>`. Each change to a plugin bumps its
-`version` in the same commit, as [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) says.
+`npm test --prefix plugins/<plugin>` runs the tests of dev-skills or dev-worktree. Each change to a plugin bumps its
+`version` in the same commit, as [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md)
+says.
 
 ## Licence
 
