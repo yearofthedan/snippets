@@ -21,22 +21,4 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - run: node --test scripts/setup.test.ts scripts/harness-setup.test.ts
-  harness:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - run: node --test 'harness/launcher/**/*.test.ts' 'harness/plugin/extensions/*.test.ts'
-  warp:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - run: ./do warp diff origin/main... --fail
+      - run: node --test scripts/setup.test.ts

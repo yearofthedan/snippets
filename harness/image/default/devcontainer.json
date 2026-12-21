@@ -1,4 +1,0 @@
-{
-  "build": { "dockerfile": "Dockerfile" },
-  "postCreateCommand": "if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; fi"
-}
