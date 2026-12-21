@@ -1,6 +1,6 @@
 ---
 name: weighing-options
-description: Use whenever you put two or more options to the user, or recommend one way of doing something over another, such as a design, an interface, a test's shape, where code lives, or whether to file or fix.
+description: Use whenever you put two or more options to the user, recommend one way of doing something over another, or are handed an idea too vague to have options yet, such as a design, an interface, a test's shape, where code lives, or whether to file or fix.
 ---
 
 # Weighing options
@@ -11,14 +11,15 @@ Two habits work against that. The first option that comes to mind anchors on wha
 
 ## Before you write anything
 
-1. **Name the goal** in the user's words: what they, or the people using the work, get, and what must stay the same. Mark what you are assuming.
-2. **Search wide, then judge.** Write down every option before you prefer one. Look for:
+1. **Name the goal** in the user's words: what they, or the people using the work, get, and what must stay the same. Mark what you are assuming. When you can't yet name it, ask the user, one question per message, until its purpose, its constraints and what success looks like are clear. Offer choices when the likely answers are few.
+2. **Split an ask that holds independent pieces.** When the pieces could be built and used apart, say so, agree with the user which comes first, and weigh that one alone. Refining the details of a whole that should be split spends questions on parts that may change.
+3. **Search wide, then judge.** Write down every option before you prefer one. Look for:
    - the user's own sketch, in their words;
    - each variant of a library or platform feature that behaves differently, such as `dialog.show()` and `dialog.showModal()`;
    - something that already knows the fact the change needs, such as a test's assertion, the data a library returns or the caller that owns the output;
    - the problem framed another way, and the thing being decided removed altogether.
-3. **Judge each option by what it leaves behind:** what the user can do or see, how the code or screen reads, what can fail and when, and which wrong implementation each test would catch. What an option costs to build, and how the code works today, are not reasons for or against it. Say where you have not checked. A reason rules out an option only if it holds for every variant; otherwise it rules out that variant.
-4. **Keep the options that lead somewhere different.** For each, name what the user gets from it that no other option gives. An option that has no answer, such as a middle that blends two others, goes. Two options is common, and one is fine when you say why nothing else survived.
+4. **Judge each option by what it leaves behind:** what the user can do or see, how the code or screen reads, what can fail and when, and which wrong implementation each test would catch. What an option costs to build, and how the code works today, are not reasons for or against it. Say where you have not checked. A reason rules out an option only if it holds for every variant; otherwise it rules out that variant.
+5. **Keep the options that lead somewhere different.** For each, name what the user gets from it that no other option gives. An option that has no answer, such as a middle that blends two others, goes. Two options is common, and one is fine when you say why nothing else survived.
 
 ## What the user reads
 
