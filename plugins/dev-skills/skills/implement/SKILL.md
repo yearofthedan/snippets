@@ -7,9 +7,9 @@ description: Use to plan a change against the project's warp model and build it 
 
 For the main session, building a change the builder has described in a repo that declares its modules in `warp.yaml`. This session plans, reviews and lands each block; `execution-agent` builds it.
 
-Each block is set up and landed, and the change finished, as the `landing-a-block` skill says. Before planning, check that `omp skill list` holds exactly one `landing-a-block`, bare or as `<plugin>/landing-a-block`. If it doesn't, stop and tell the builder which ones you found.
+Each block is set up and landed, and the change finished, as the `landing-a-block` skill says. Before planning, check that the skills available to you hold exactly one `landing-a-block`, bare or under its plugin's name: `omp skill list` shows `<plugin>/landing-a-block`, and Claude Code lists `<plugin>:landing-a-block`. If they don't, stop and tell the builder which ones you found.
 
-The plan and each block's notes live under the agent directory that `omp config path` prints, in `implement/<repo>/<change>/`: `plan.md`, and `<block>.md` for each block's notes.
+The plan and each block's notes live under the agent directory, in `implement/<repo>/<change>/`: `plan.md`, and `<block>.md` for each block's notes. In omp, `omp config path` prints the agent directory; in Claude Code, it is `~/.claude`.
 
 ## Plan
 
