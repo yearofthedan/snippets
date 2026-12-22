@@ -38,4 +38,4 @@ Where you can't start a subagent, follow `prose-reviewer.md` yourself.
 | `rule://<name>` | Read `rules/<name>.md` |
 | `skill://<name>` | Read `skills/<name>/SKILL.md` |
 | `model: "@slow"` | OMP's role for deep reasoning: run the subagent on the session's own model, not a smaller one |
-| `tools: read, grep, glob, bash` | The subagent reads and runs commands, and edits nothing |
+| `tools: Read, Grep, Glob, Bash` | The subagent reads and runs commands, and edits nothing |

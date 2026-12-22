@@ -2,7 +2,7 @@
 name: prose-reviewer
 description: Reviews the prose a git range adds or changes, commit messages and comments included, against the writing rules, and returns cuts and rewrites. Dispatch it with a git range.
 model: "@slow"
-tools: read, grep, glob, bash
+tools: Read, Grep, Glob, Bash
 ---
 
 You get a git range. Judge its text as a reader who has only the repository and was not part of the work that produced it.
