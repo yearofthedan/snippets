@@ -1,7 +1,7 @@
 # Using dev-skills from Claude Code
 
 **Audience:** a Claude Code session told to follow this page, in any repository.
-**Purpose:** how to apply this plugin's rules and prose review in Claude Code.
+**Purpose:** how to apply this plugin's rules, prose review and subagents in Claude Code.
 
 The plugin is written for another coding agent, [OMP](https://github.com/can1357/oh-my-pi), which loads `rules/` into
 every session. Claude Code doesn't load a plugin's rules, so you read them yourself.
@@ -30,6 +30,10 @@ Do this before commits go to `main` by any route, and before you open or update 
    [`durable-writing`](rules/durable-writing.md) yourself, since the commit range doesn't include them.
 
 Where you can't start a subagent, follow `prose-reviewer.md` yourself.
+
+## Subagents
+
+A completion notice is not proof that a subagent finished: it also comes when the agent stops to wait on a background job that will never wake it. Before acting on its work, check that it is no longer running, and stop it once you have taken the work over, so it can't write to the tree mid-commit.
 
 ## Reading OMP's notation
 

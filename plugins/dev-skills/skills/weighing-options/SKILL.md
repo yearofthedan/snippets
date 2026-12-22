@@ -19,7 +19,7 @@ Two habits work against that. The first option that comes to mind anchors on wha
    - something that already knows the fact the change needs, such as a test's assertion, the data a library returns or the caller that owns the output;
    - the problem framed another way, and the thing being decided removed altogether.
 4. **Judge each option by what it leaves behind:** what the user can do or see, how the code or screen reads, what can fail and when, and which wrong implementation each test would catch. What an option costs to build, and how the code works today, are not reasons for or against it. Say where you have not checked. A reason rules out an option only if it holds for every variant; otherwise it rules out that variant.
-5. **Keep the options that lead somewhere different.** For each, name what the user gets from it that no other option gives. An option that has no answer, such as a middle that blends two others, goes. Two options is common, and one is fine when you say why nothing else survived.
+5. **Keep the options that lead somewhere different.** For each, name what the user gets from it that no other option gives. An option that has no answer, such as a middle that blends two others, goes. Two options is common, and one is fine when you say why nothing else survived. An option your own evidence has ruled out is reported as ruled out, with the evidence, not offered; when the evidence settles the question, give the answer instead of a choice.
 
 ## What the user reads
 

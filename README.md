@@ -63,6 +63,8 @@ Skills load when a task calls for them:
   the job and path, every state, waiting and motion, recovery from mistakes, and the keyboard and assistive-tech path
 - [`implement`](./plugins/dev-skills/skills/implement/SKILL.md) — plans a change against the warp model and builds
   it in blocks, test first, landing each as the installed `landing-a-block` skill says
+- [`investigate`](./plugins/dev-skills/skills/investigate/SKILL.md) — confirms a bug's root cause from a reproduction
+  and records both where the project tracks the bug, before any fix
 - [`lessons`](./plugins/dev-skills/skills/lessons/SKILL.md) — captures an incident when the builder stops,
   redirects or undoes the work, a claim is shown wrong, or a refusal is stepped around, and assesses incidents into
   lessons with tripwires that stop them
