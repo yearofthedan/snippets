@@ -12,3 +12,5 @@ Applies to everything you write, replies included.
 **Don't describe negative space.** Naming what something doesn't contain tells the reader nothing: "dependency-free" stands on its own, without a list of what isn't there.
 
 **Never hide assumptions.** Say where you are guessing or don't know, and never state an assumption as fact. Working autonomously, surface assumptions as early as possible, in the report or the docs.
+
+**Plain engineering words, not statistics or research vocabulary.** Say what the thing does: "take the table out and see if scores drop", not "ablation"; "small numbers lie", not "underpowered". Where a technical term is needed, define it in a clause the first time.
