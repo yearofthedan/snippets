@@ -13,7 +13,7 @@ The dispatch gives you the block, the plan file, your notes file and the directo
 ## Before you build
 
 1. Start your notes file (see Notes).
-2. Read `AGENTS.md` and the files its `@` lines import, then `CONTRIBUTING.md` and the pages it links that the block touches.
+2. Read `AGENTS.md`, or `CLAUDE.md` where the repo has no `AGENTS.md`, and the files its `@` lines import, then `CONTRIBUTING.md` and the pages it links that the block touches.
 3. Read the plan's narrative and your block's steps: where each piece goes and why.
 4. Read the files the steps name, and their neighbours.
 
@@ -35,7 +35,7 @@ Keep the notes file the dispatch names, and write each entry when it happens, be
 Stop building and return when:
 
 - what to build is unclear: more than one reading, or something you need is missing;
-- the plan breaks down: a step would break a test, a rule in `AGENTS.md` or a standard, would need a model change beyond what the block already holds, or the code differs from the plan;
+- the plan breaks down: a step would break a test, a rule in that file or a standard, would need a model change beyond what the block already holds, or the code differs from the plan;
 - a guard or hook refuses a step for a cause outside your change, or reports that it could not run: return its words exactly. Never work around a refusal.
 
 Before returning, write in your notes why you stopped, and say so in your answer. Choosing a reading or a new approach is the builder's call, through the main session.
