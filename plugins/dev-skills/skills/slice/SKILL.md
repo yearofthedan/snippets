@@ -9,7 +9,7 @@ For the main session, when the builder asks what's next on an epic, or what to p
 
 ## What the project supplies
 
-- **The roadmap**: the epics not yet done, each with an outcome, a demo, "is" and "is not" lines (its scope), its risks and its done-when lines (what must be true to finish it). Default: `docs/roadmap.md`.
+- **The roadmap**: the epics not yet done, in build order, on the page itself or each linked to a page of its own. Each epic has an outcome, a demo, "is" and "is not" lines (its scope), its risks and its done-when lines (what must be true to finish it). Default: `docs/roadmap.md`.
 - **The backlog**: where entries go, their shape and their tags. Default: `docs/backlog.md`, which says how an entry is written.
 - **What is built**: the approved scenarios and journeys, and the project's task for running the app as a user gets it.
 - **The product's words**: the product doc and the glossary or ubiquitous language, which a demo step must agree with.
