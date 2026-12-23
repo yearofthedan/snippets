@@ -70,6 +70,8 @@ Skills load when a task calls for them:
   lessons with tripwires that stop them
 - [`mutation-triage`](./plugins/dev-skills/skills/mutation-triage/SKILL.md) — classifies surviving Stryker mutants
   and removes dead branches, records noise, or writes the tests that kill them
+- [`slice`](./plugins/dev-skills/skills/slice/SKILL.md) — walks one epic's demo against the app as it is today
+  and proposes backlog entries for what is still missing, in demo order, for `implement` to take one at a time
 - [`weighing-options`](./plugins/dev-skills/skills/weighing-options/SKILL.md) — puts options to the user on what
   each leaves behind: a vague goal pinned down one question at a time, an ask with independent pieces split first,
   a wide search before any judging, only the options that lead somewhere different, one line each
