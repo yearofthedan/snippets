@@ -107,7 +107,7 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   into another command, which hides its exit status. Which pushes a repo accepts is its own pre-push hook's call.
   Where `./do` has a `ready` task, `gh pr ready` goes through it.
 - [`refuse-an-overwrite-of-uncommitted-work`](./plugins/dev-skills/extensions/refuse-an-overwrite-of-uncommitted-work.ts)
-  — refuses a restore or checkout over uncommitted work
+  — refuses a restore or checkout over uncommitted work, and names the stash that undoes it and keeps a copy
 - [`refuse-a-direct-add`](./plugins/dev-skills/extensions/refuse-a-direct-add.ts) — where `./do` has an `add` task,
   refuses adding a dependency or running a package any other way
 - [`refuse-a-server-in-the-shell`](./plugins/dev-skills/extensions/refuse-a-server-in-the-shell.ts) — refuses a

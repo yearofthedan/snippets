@@ -21,6 +21,8 @@ const holdsUncommittedWork = (cwd: string, path: string): boolean => {
     .some((line) => line.trim() !== '' && !line.startsWith('??') && !line.startsWith('!!'));
 };
 
+const quoted = (word: string): string => `'${word.replaceAll("'", `'\\''`)}'`;
+
 const overwriteRefusal = (subcommand: string, args: string[], cwd: string): string | undefined => {
   const named: string[] = [];
   let worktree = subcommand === 'checkout';
@@ -43,7 +45,8 @@ const overwriteRefusal = (subcommand: string, args: string[], cwd: string): stri
   const dirty = named.filter((path) => holdsUncommittedWork(cwd, path));
   if (dirty.length === 0) return undefined;
   const names = dirty.map((path) => `\`${path}\``).join(', ');
-  return `${names} ${dirty.length === 1 ? 'has' : 'have'} uncommitted changes that \`git ${subcommand}\` would overwrite. Commit them first, or ask the builder.`;
+  const stash = `git -C ${quoted(cwd)} stash push -m "<what they were>" -- ${dirty.map(quoted).join(' ')}`;
+  return `${names} ${dirty.length === 1 ? 'has' : 'have'} uncommitted changes that \`git ${subcommand}\` would overwrite. If they are yours to undo, run \`${stash}\`, which undoes them and keeps a copy. Leave the stash in place: every worktree shares the list, so \`git stash pop\` can take someone else's. If any of the changes aren't yours, ask the builder.`;
 };
 
 export default function refuseAnOverwriteOfUncommittedWork(pi: Extension): void {

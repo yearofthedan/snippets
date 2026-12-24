@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -45,6 +46,31 @@ describe('a git restore or checkout', () => {
       assert.ok(reasonFor(command, dirty).includes(path));
     });
   }
+
+  it('names a stash that undoes the refused paths alone, in their own checkout, and keeps a copy', () => {
+    const cwd = repository();
+    const git = (...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8' });
+    git('config', 'user.email', 't@example.com');
+    git('config', 'user.name', 't');
+    const spaced = "plan/the writer's beats.md";
+    writeFileSync(join(cwd, spaced), 'as committed\n');
+    git('add', spaced);
+    git('commit', '-qm', 'a path with a space and a quote');
+    for (const path of ['notes.txt', spaced, 'plan/beats.md']) writeFileSync(join(cwd, path), 'a change\n');
+
+    const command = `cd ${cwd} && git checkout -- notes.txt "${spaced}"`;
+    const stash = /`(git [^`]*stash push [^`]*)`/.exec(reasonFor(command, clean))?.[1] ?? '';
+    execFileSync('sh', ['-c', stash], { cwd: clean });
+
+    assert.equal(git('diff', '--name-only').trim(), 'plan/beats.md');
+    assert.deepEqual(git('stash', 'show', '--name-only', '-z').split('\0').filter(Boolean), ['notes.txt', spaced]);
+  });
+
+  it('says to leave the stash in the list every worktree shares, and to ask about changes that are not its own', () => {
+    const reason = reasonFor('git checkout notes.txt', dirty);
+    assert.ok(reason.includes('git stash pop'));
+    assert.ok(reason.includes('ask the builder'));
+  });
 
   for (const [command, cwd] of [
     ['git restore --staged notes.txt', dirty],
