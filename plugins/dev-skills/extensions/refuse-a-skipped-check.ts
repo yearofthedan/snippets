@@ -42,7 +42,7 @@ const COMMIT_OPTIONS_THAT_TAKE_A_VALUE: Record<string, true> = {
 const COMMIT_SHORT_OPTIONS_THAT_TAKE_A_VALUE = 'mFCct';
 const COMMIT_SHORT_OPTIONS_WITH_AN_ATTACHED_VALUE = 'uS';
 
-/* shortcut: reads the flag alone; a hook path changed by `-c core.hooksPath` or `git config`
+/* shortcut: reads the flag alone; a hook path changed by `git config`, `--config-env` or `GIT_CONFIG_*`
    passes, until an agent is seen to reach for one. */
 const commitRefusal = (args: string[], skip: string): string | undefined => {
   for (let index = 0; index < args.length; index += 1) {
@@ -75,6 +75,14 @@ const hooksOffRefusal = (env: Record<string, string>, check: string): string | u
     ? undefined
     : `\`${off}=0\` turns the pre-commit hook off, so the commit would land without ${check}. Commit without it.`;
 };
+
+const swapsTheHooks = (words: string[], args: string[]): boolean =>
+  words
+    .slice(0, words.length - args.length - 1)
+    .some((word, index, options) => options[index - 1] === '-c' && /^core\.hookspath(=|$)/i.test(word));
+
+const swappedHooksRefusal = (subcommand: string, check: string): string =>
+  `\`-c core.hooksPath\` swaps the repository's git hooks out, so the ${subcommand} would go through without ${check}. Run it without the option; if something you were told rules the hook out, stop and say so.`;
 
 const hookPath = (cwd: string): string | undefined => {
   const hooks = git(cwd, ['rev-parse', '--path-format=absolute', '--git-path', 'hooks']);
@@ -141,12 +149,15 @@ const gitReason = (
   args: string[],
   cwd: string,
   env: Record<string, string>,
+  swapped: boolean,
 ): string | undefined => {
-  if (subcommand === 'push') return pushRefusal(args);
+  if (subcommand === 'push')
+    return swapped ? swappedHooksRefusal(subcommand, 'the pre-push hook') : pushRefusal(args);
   if (subcommand !== 'commit') return undefined;
   const root = repositoryRoot(cwd);
   const hasCheck = root !== undefined && hasDoTask(root, 'check');
   const check = hasCheck ? '`./do check`' : 'the pre-commit hook';
+  if (swapped) return swappedHooksRefusal(subcommand, check);
   const skip = `A commit runs the pre-commit hook${hasCheck ? ', which runs `./do check`' : ''}: skipping it with \`--no-verify\` or \`-n\` commits what the checks have not passed. Fix what fails, or stop and ask the builder.`;
   return commitRefusal(args, skip) ?? hooksOffRefusal(env, check) ?? hooklessRefusal(cwd, check);
 };
@@ -167,7 +178,8 @@ export default function refuseASkippedCheck(pi: Extension): void {
       if (program !== 'git') continue;
       const invocation = gitInvocation(words, dir);
       if (invocation === undefined) continue;
-      const reason = gitReason(invocation.subcommand, invocation.args, invocation.cwd, env);
+      const { subcommand, args, cwd } = invocation;
+      const reason = gitReason(subcommand, args, cwd, env, swapsTheHooks(words, args));
       if (reason !== undefined) return { block: true, reason };
     }
     return undefined;

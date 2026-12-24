@@ -17,6 +17,7 @@ describe('a git push', () => {
     'git push --no-veri origin 73-fix-a-dodgy-restore',
     'command git push --no-verify origin main',
     'git push -u origin HEAD --no-verify 2>&1 | tail -3',
+    'git -c core.hooksPath=/tmp/no-hooks push origin main',
   ]) {
     it(`refuses ${command}`, () => {
       assert.equal(refused(command, clean), true);
@@ -27,12 +28,17 @@ describe('a git push', () => {
     assert.ok(reasonFor('git push --no-verify', clean).includes('pre-push hook'));
   });
 
+  it('names the pre-push hook a swapped hooks folder skips', () => {
+    assert.ok(reasonFor('git -c core.hooksPath=/tmp/no-hooks push', clean).includes('the pre-push hook'));
+  });
+
   for (const command of [
     'git push',
     'git push origin main',
     'git push --force',
     'git push -n origin main',
     'git push origin -- --no-verify',
+    'git -c push.default=current push',
   ]) {
     it(`leaves ${command} to the repository's own hook`, () => {
       assert.equal(refused(command, clean), false);
@@ -56,6 +62,9 @@ describe('a git commit', () => {
     'VP_GIT_HOOKS=0 git commit -m "72: a change"',
     'HUSKY=0 git commit -m "72: a change"',
     'env VITE_GIT_HOOKS=0 git commit -m "72: a change"',
+    'git -c core.hooksPath=/tmp/fixup-hooks commit -m "72: a change"',
+    'git -c core.hookspath= commit -m "72: a change"',
+    `git -c user.name=a -C ${clean} -c core.hooksPath=/dev/null commit -m "72: a change"`,
   ]) {
     it(`refuses ${command}`, () => {
       assert.equal(refused(command, clean), true);
@@ -65,6 +74,23 @@ describe('a git commit', () => {
   it('names the checks it would skip', () => {
     assert.ok(reasonFor('git commit -n -m "72: a change"', clean).includes('./do check'));
   });
+
+  it('names the checks a swapped hooks folder skips', () => {
+    const reason = reasonFor('git -c core.hooksPath=/tmp/fixup-hooks commit -m "72: a change"', clean);
+    assert.ok(reason.includes('core.hooksPath'));
+    assert.ok(reason.includes('./do check'));
+  });
+
+  for (const command of [
+    'git -c user.name=a commit -m "72: a change"',
+    'git commit -m "72: refuse -c core.hooksPath=/tmp/none"',
+    'git -c core.hooksPath=/tmp/none log --oneline',
+    'git config core.hooksPath',
+  ]) {
+    it(`passes ${command}, which swaps no hook a commit runs`, () => {
+      assert.equal(refused(command, clean), false);
+    });
+  }
 
   it('reads the hook from where core.hooksPath points, not .git/hooks', () => {
     const elsewhere = repository({ preCommit: 'missing', hooksPath: '.vite-hooks/_' });
