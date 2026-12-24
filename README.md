@@ -112,6 +112,8 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   refuses adding a dependency or running a package any other way
 - [`refuse-a-server-in-the-shell`](./plugins/dev-skills/extensions/refuse-a-server-in-the-shell.ts) — refuses a
   shell call with no `name` that would hold the shell: one that waits for readiness, or a pty with no deadline
+- [`refuse-a-linked-node-modules`](./plugins/dev-skills/extensions/refuse-a-linked-node-modules.ts) — refuses a
+  link to another checkout's `node_modules`, which pnpm can reinstall through and so break the other checkout
 - [`report-warp-findings`](./plugins/dev-skills/extensions/report-warp-findings.ts) — after each edit in a repository
   that keeps a `warp.yaml`, runs `./do warp diff` in the repository of the edited file and reports what the edit made
   new or worse, or that warp could not check it
