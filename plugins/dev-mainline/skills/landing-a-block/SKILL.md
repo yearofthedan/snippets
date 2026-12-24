@@ -9,7 +9,7 @@ For the main session running `implement` in a checkout that holds one change. Bl
 
 ## Set up
 
-Build the block in the checkout this session runs in, on the branch it is on. Dispatch `execution-agent` with the checkout's absolute path as the directory to build in.
+Build the block in the checkout this session runs in, on the branch it is on. Dispatch `execution-agent` with the checkout's absolute path as the directory to build in. Dispatch it only once the previous one has returned its final result: a message saying the work is done can arrive while it is still committing or running checks.
 
 ## Land
 
