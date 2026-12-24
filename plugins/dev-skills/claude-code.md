@@ -1,7 +1,7 @@
 # Using dev-skills from Claude Code
 
 **Audience:** a Claude Code session told to follow this page, in any repository.
-**Purpose:** how to apply this plugin's rules, prose review and subagents in Claude Code.
+**Purpose:** how to apply this plugin's rules, reviews and subagents in Claude Code.
 
 The plugin is written for another coding agent, [OMP](https://github.com/can1357/oh-my-pi), which loads `rules/` into
 every session. Claude Code doesn't load a plugin's rules, so you read them yourself.
@@ -25,11 +25,15 @@ Do this before commits go to `main` by any route, and before you open or update 
 1. Commit the change, then start a subagent to review it. Have it read this page and follow
    [`agents/prose-reviewer.md`](agents/prose-reviewer.md). Give it the commit range and the repository's directory, and
    don't tell it what to look for.
-2. Fix what it finds, then push.
-3. If there is a pull request, check its title and description against [`writing`](rules/writing.md) and
+2. If the range changes a `warp.yaml`, start a second subagent the same way, on
+   [`agents/warp-reviewer.md`](agents/warp-reviewer.md).
+3. Fix what they find, then push. Tell the user what `warp-reviewer` flagged and what you did about it. Each rule it
+   lists as loosened is the user's to decide before the change reaches `main`.
+4. If there is a pull request, check its title and description against [`writing`](rules/writing.md) and
    [`durable-writing`](rules/durable-writing.md) yourself, since the commit range doesn't include them.
 
-Where you can't start a subagent, follow `prose-reviewer.md` yourself.
+Where you can't start a subagent, follow `prose-reviewer.md` yourself, and `warp-reviewer.md` when
+the range changes a `warp.yaml`.
 
 ## Subagents
 
