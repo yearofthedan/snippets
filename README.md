@@ -35,7 +35,7 @@ A plugin of development rules and skills.
 
 Rules load into every omp session. A repo replaces one with a file of the same name in its own
 `.omp/rules/`. Claude Code doesn't load them, so a session there follows
-[`claude-code.md`](./plugins/dev-skills/claude-code.md), which says what to read and when to run the prose review.
+[`claude-code.md`](./plugins/dev-skills/claude-code.md), which says what to read and which reviews to run.
 
 - [`assertions`](./plugins/dev-skills/rules/assertions.md) — a claim is checked against the thing it is about, not
   a stand-in for it, before it is written down
@@ -89,6 +89,8 @@ Agents the plugin supplies for the task tool:
   bugs it introduces, whether it builds what its steps promised, and its shape
 - [`prose-reviewer`](./plugins/dev-skills/agents/prose-reviewer.md) — reviews the prose a git range adds or changes
   and returns cuts and rewrites
+- [`warp-reviewer`](./plugins/dev-skills/agents/warp-reviewer.md) — reviews a change to `warp.yaml` beside its code,
+  and says whether the architecture changed or the config was bent to pass a check
 - [`verifier`](./plugins/dev-skills/agents/verifier.md) — checks a finished change against the plan it was built
   from, once the last block has landed
 
