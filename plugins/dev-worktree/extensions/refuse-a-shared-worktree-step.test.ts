@@ -21,6 +21,16 @@ describe('the directory the call runs in', () => {
     assert.equal(refused('git switch -c 74-a-new-line', linked, main), true);
   });
 
+  it('refuses a branch switch in a main worktree named under ~', (test) => {
+    const home = process.env.HOME;
+    test.after(() => {
+      process.env.HOME = home;
+    });
+    process.env.HOME = dirname(main);
+    assert.equal(refused(`cd ~/${basename(main)} && git switch -c 74-a-new-line`, linked), true);
+    assert.equal(refused(`git -C ~/${basename(main)} switch -c 74-a-new-line`, linked), true);
+  });
+
   it('reads a switch after cd against the worktree the cd names', () => {
     assert.equal(refused(`cd ${linked} && git switch -c 74-a-new-line`, main), false);
     assert.equal(refused(`cd ${main} && git switch -c 74-a-new-line`, linked), true);

@@ -1,5 +1,6 @@
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { environmentOf, wordsPerCommand } from './shell-words.ts';
 
@@ -31,20 +32,38 @@ export const callDirectory = (input: Record<string, unknown>, sessionCwd: string
   return typeof named === 'string' && named !== '' ? resolveCallCwd(named, sessionCwd) : sessionCwd;
 };
 
-export type CommandInItsDirectory = { program: string; words: string[]; env: Record<string, string>; dir: string };
+const ONLY_THE_SHELL_CAN_READ = /[`$*?[\\]|^[-~]/;
+
+export type Directory = { dir: string; unread: string | undefined };
+
+export const enter = ({ dir, unread }: Directory, target: string): Directory => {
+  const named = target === '~' || target.startsWith('~/') ? homedir() + target.slice(1) : target;
+  if (ONLY_THE_SHELL_CAN_READ.test(named)) return { dir: resolve(dir, named), unread: target };
+  return { dir: resolve(dir, named), unread: isAbsolute(named) ? undefined : unread };
+};
+
+export type CommandInItsDirectory = Directory & {
+  program: string;
+  words: string[];
+  env: Record<string, string>;
+  dirIfCdFails: string;
+};
 
 export const commandsInTheirDirectory = (line: string, dir: string): CommandInItsDirectory[] => {
   const commands: CommandInItsDirectory[] = [];
-  let at = dir;
+  let at: Directory = { dir, unread: undefined };
+  let dirIfCdFails = dir;
   for (const found of wordsPerCommand(line)) {
     const { env, rest: words } = environmentOf(found);
     const program = words[0]?.split('/').pop() ?? '';
     if (program === 'cd') {
       const target = words[1];
-      if (target !== undefined) at = resolve(at, target);
+      if (target === undefined) continue;
+      if (existsSync(at.dir)) dirIfCdFails = at.dir;
+      at = enter(at, target);
       continue;
     }
-    commands.push({ program, words, env, dir: at });
+    commands.push({ program, words, env, ...at, dirIfCdFails });
   }
   return commands;
 };

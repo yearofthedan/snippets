@@ -1,4 +1,4 @@
-import { resolve } from 'node:path';
+import { type Directory, enter } from './call-cwd.ts';
 
 const GIT_OPTIONS_THAT_TAKE_A_VALUE: Record<string, true> = {
   '-c': true,
@@ -12,15 +12,16 @@ const GIT_OPTIONS_THAT_TAKE_A_VALUE: Record<string, true> = {
 export const gitInvocation = (
   words: string[],
   cwd: string,
-): { subcommand: string; args: string[]; cwd: string } | undefined => {
-  let dir = cwd;
+  unread?: string,
+): { subcommand: string; args: string[]; cwd: string; unread: string | undefined } | undefined => {
+  let at: Directory = { dir: cwd, unread };
   let index = 1;
   while (index < words.length) {
     const word = words[index] ?? '';
     if (word === '-C') {
       const next = words[index + 1];
       if (next === undefined) return undefined;
-      dir = resolve(dir, next);
+      at = enter(at, next);
       index += 2;
       continue;
     }
@@ -32,7 +33,7 @@ export const gitInvocation = (
       index += 1;
       continue;
     }
-    return { subcommand: word, args: words.slice(index + 1), cwd: dir };
+    return { subcommand: word, args: words.slice(index + 1), cwd: at.dir, unread: at.unread };
   }
   return undefined;
 };

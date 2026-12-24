@@ -90,6 +90,69 @@ describe('a git restore or checkout', () => {
   it('refuses git restore in a directory git cannot be asked about', () => {
     assert.equal(refused('git restore notes.txt', mkdtempSync(join(tmpdir(), 'not-a-repository-'))), true);
   });
+
+  describe('in a folder the command names', () => {
+    const missing = join(clean, 'made-by-the-command');
+
+    for (const command of [
+      `git clone -q . ${missing} && cd ${missing} && git checkout -q origin/main`,
+      `git clone -q . ${missing} && git -C ${missing} checkout -- notes.txt`,
+      `cd "$T" && cd ${clean} && git checkout -b fresh`,
+      `git -C "$T" -C ${clean} checkout -b fresh`,
+      'git -C "$T" restore --staged notes.txt',
+    ]) {
+      it(`passes ${command}`, () => {
+        assert.equal(refused(command, dirty), false);
+      });
+    }
+
+    it('refuses a path that reaches out of a folder the command makes', () => {
+      assert.equal(refused('mkdir made && cd made && git checkout -- ../notes.txt', dirty), true);
+    });
+
+    it('refuses a checkout that a failed cd would leave in the folder before it', () => {
+      const reason = reasonFor(`cd ${dirty}; cd ${missing}; git checkout -- notes.txt`, clean);
+      assert.ok(reason.includes(`git -C '${dirty}' stash push`));
+    });
+
+    it('passes a checkout in a folder the command makes outside any repository', () => {
+      const outside = mkdtempSync(join(tmpdir(), 'outside-'));
+      assert.equal(refused(`git clone -q ${clean} made && cd made && git checkout -q origin/main`, outside), false);
+    });
+
+    for (const [command, folder] of [
+      ['T=/tmp/a; git -C $T checkout -q --detach HEAD', '$T'],
+      ['cd "$T" && git checkout -- notes.txt', '$T'],
+      ['cd "$T" && cd plan && git checkout -- beats.md', '$T'],
+      ['git -C $T/../other checkout -- notes.txt', '$T/../other'],
+      ['cd - && git checkout -- notes.txt', '-'],
+      ['cd /tmp/x* && git checkout -- notes.txt', '/tmp/x*'],
+      ['cd my\\ notes && git checkout -- notes.txt', 'my\\'],
+    ] as const) {
+      it(`asks for the full path in ${command}, and claims no changes`, () => {
+        const reason = reasonFor(command, clean);
+        assert.ok(reason.includes(`\`${folder}\``));
+        assert.ok(reason.includes('full path'));
+        assert.ok(!reason.includes('stash'));
+      });
+    }
+
+    for (const [state, tree, wanted] of [
+      ['refuses', dirty, true],
+      ['passes', clean, false],
+    ] as const) {
+      it(`${state} a checkout under ~ by what the home folder holds`, (test) => {
+        const home = process.env.HOME;
+        test.after(() => {
+          process.env.HOME = home;
+        });
+        process.env.HOME = dirname(tree);
+        const elsewhere = mkdtempSync(join(tmpdir(), 'elsewhere-'));
+        assert.equal(refused(`cd ~/${basename(tree)} && git checkout -- notes.txt`, elsewhere), wanted);
+        assert.equal(refused(`git -C ~/${basename(tree)} checkout -- notes.txt`, elsewhere), wanted);
+      });
+    }
+  });
 });
 
 describe('a tool call', () => {
