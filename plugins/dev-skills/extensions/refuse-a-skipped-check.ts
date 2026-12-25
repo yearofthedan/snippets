@@ -122,7 +122,7 @@ const PIPED_PROGRAMS: Record<string, true> = { do: true, tsc: true, vp: true };
 
 const pipedRefusal = (command: string): string | undefined => {
   for (const found of pipedCommands(command)) {
-    const { rest } = environmentOf(found);
+    const { rest } = environmentOf(found[0] === 'do' ? found.slice(1) : found);
     const program = rest[0]?.split('/').pop() ?? '';
     const subcommand = program === 'git' ? gitInvocation(rest, '.')?.subcommand : undefined;
     if (

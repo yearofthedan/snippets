@@ -193,6 +193,9 @@ describe('a push, a commit or a check piped into another command', () => {
     './do check | tail -20',
     'tsc --noEmit | grep error',
     'CI=1 vp lint | jq .',
+    '/work/do check | tail -20',
+    'for r in a b; do git push | tail -1; done',
+    'for r in a b; do CI=1 ./do check | tail -3; done',
   ])
     it(`refuses ${command}`, () => {
       assert.ok(reasonFor(command, repository()).includes('exit status'));
@@ -204,6 +207,8 @@ describe('a push, a commit or a check piped into another command', () => {
     'git log --oneline | head -5',
     'git status || echo no',
     'echo done | tee out.log',
+    'for n in a b; do type $n | head -1; done',
+    'while read -r line; do echo "$line" | wc -c; done < notes.txt',
   ])
     it(`passes ${command}`, () => {
       assert.equal(refused(command, repository()), false);
