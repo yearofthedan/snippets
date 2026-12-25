@@ -117,6 +117,9 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
 - [`report-warp-findings`](./plugins/dev-skills/extensions/report-warp-findings.ts) — after each edit in a repository
   that keeps a `warp.yaml`, runs `./do warp diff` in the repository of the edited file and reports what the edit made
   new or worse, or that warp could not check it
+- [`weaver-rewrite`](./plugins/dev-skills/extensions/weaver-rewrite.ts) — in a project that has weaver, runs a shell
+  `mv`, `rm`, `git mv` or `git rm` of TypeScript or JavaScript through it, so the imports are fixed in the same call.
+  A move or delete weaver can't take runs as written
 
 ### [dev-worktree](./plugins/dev-worktree)
 A plugin for a checkout that several sessions share through worktrees.
