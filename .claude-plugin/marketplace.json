@@ -17,6 +17,11 @@
       "name": "dev-mainline",
       "description": "Mainline workflow for a checkout that holds one change: landing work as commits on the checkout's branch",
       "source": "./plugins/dev-mainline"
+    },
+    {
+      "name": "hook-probe",
+      "description": "Temporary: canary hooks that show which plugin hooks run in Claude Code project threads",
+      "source": "./plugins/hook-probe"
     }
   ]
 }

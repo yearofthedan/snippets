@@ -142,6 +142,9 @@ A plugin for a checkout that holds one change.
   own branch and lands it as commits there; where an `integrate` tool is installed, asks it to ship each block and
   then the finished change
 
+### [hook-probe](./plugins/hook-probe)
+A temporary plugin that shows which plugin hooks run in Claude Code project threads.
+
 ### Installing, testing and versioning the plugins
 The plugins are published from this repo's marketplace
 ([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
@@ -156,9 +159,9 @@ curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/
 Run it again to update. After it installs or upgrades anything, start a new omp session: hooks and extensions load
 only at session start.
 
-`npm test --prefix plugins/<plugin>` runs the tests of dev-skills or dev-worktree. Each change to a plugin bumps its
-`version` in the same commit, as [`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md)
-says.
+`npm test --prefix plugins/<plugin>` runs the tests of dev-skills, dev-worktree or hook-probe. Each change to a plugin
+bumps its `version` in the same commit, as
+[`.omp/rules/bump-the-plugin-version.md`](./.omp/rules/bump-the-plugin-version.md) says.
 
 ## Licence
 
