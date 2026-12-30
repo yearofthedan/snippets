@@ -11,6 +11,7 @@ A look is cheapest to fix in a prototype the builder plays with. Make the first 
 
 - **Design principles**, if the project keeps them. Default: the product doc's design principles section.
 - **Standards** on markup, motion and styles. Default: `docs/standards/`. Where they set a timing, a level of accessibility or a pattern, they win over the general figures below.
+- **Where designs are kept** once agreed. Default: `designs/`.
 - **A glossary** of the terms the interface uses, if the project keeps one.
 - **Who it is for**: the users, personas and scenarios the product doc describes. Use them as written and never write one of your own: a persona the agent invents is the project's assumptions echoed back ([NN/g](https://www.nngroup.com/articles/persona/)).
 - **What already exists**: the components, tokens and patterns the change can reuse.
@@ -40,6 +41,10 @@ Show the states the user reaches, not the resting case alone:
 Where something covers a control, click it and Tab to it before calling the overlap a look issue: a control hidden behind a sticky header or banner while it has focus is a failure ([WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)).
 
 Judge each state as the user sees it, on a fresh full-page load of the build handed over. A claim about how the build behaves is made after doing that thing in it.
+
+## Keeping an agreed design
+
+When a design is agreed and won't be built straight away, save it where the project keeps designs and link it from its backlog entry. The entry also says to delete the design file in the change that builds it.
 
 ## Waiting, feedback and motion
 
