@@ -13,21 +13,23 @@ The plan and each block's notes live under the agent directory, in `implement/<r
 
 ## Plan
 
-1. **Read the model.** Read `warp.yaml`, run `warp model`, and read the decision records the change touches.
-2. **Narrate the change.** Step through what has to exist for the goal to be met, in the feature's own order, one piece per step. Each step places its piece in a module and says why: "a new card for X is a component, so it goes in `ui` under the component archetype"; "parsing the URL isn't domain logic, so it goes in `utils`". Where nothing fits, say so: that is where the design is. Mark each step that is a
+1. **State the goal.** One line at the top of the plan: what the user will be able to do or see. Read everything agreed first, the design included, and cover all of it: a title or an example names one case, and the goal is every case.
+2. **Read the model.** Read `warp.yaml`, run `warp model`, and read the decision records the change touches.
+3. **Narrate the change.** Step through what has to exist for the goal to be met, in the feature's own order, one piece per step. Each step places its piece in a module and says why: "a new card for X is a component, so it goes in `ui` under the component archetype"; "parsing the URL isn't domain logic, so it goes in `utils`". Where nothing fits, say so: that is where the design is. Mark each step that is a
    - **model change**: it adds or changes a module, archetype or reach in `warp.yaml`;
    - **decision**: it settles something a later reader will need the reason for, which `writing-adrs` judges. A decision can sit in code, tooling or process as well as in `warp.yaml`;
    - **preparatory refactor**: it lands cleaner if existing code changes shape first, weighed as `weighing-options` says;
    - **scenario**: an outcome the builder could see, which becomes a scenario test.
    A question a short probe can settle (what a library does, whether an approach works here) is probed outside the working tree, and the step cites the run.
-3. **Name the tools.** The skills, project tasks, hooks and agents the steps need.
-4. **Cut blocks.** Group the steps into blocks of a few commits, each reviewable on its own. Order blocks by dependency and risk: refactors first, a decision before what rests on it. Each block names its steps and why it sits where it does: "block 1 splits the store, so steps 4 and 6 land on a clean seam".
-5. **Check the plan.** Run three checks before anyone reviews it:
+4. **Name the tools.** The skills, project tasks, hooks and agents the steps need.
+5. **Cut blocks.** Group the steps into blocks of a few commits, each reviewable on its own. Order blocks by dependency and risk: refactors first, a decision before what rests on it. Each block names its steps and why it sits where it does: "block 1 splits the store, so steps 4 and 6 land on a clean seam".
+6. **Check the plan.** Run four checks before anyone reviews it:
    - **Each promise has a test.** For every behaviour a step promises, name the test or scenario that fails if the promise is false. A promise with none is a gap: give it a test in a step, or take it out of the plan.
    - **Each path has a case.** Where a behaviour can be reached by more than one path (an input type, an engine, a combination of parameters), list each behaviour against each path. Every pair gets a test, or a line saying why it needs none.
    - **Nothing beyond the smallest plan.** Write down the smallest change that meets the goal, then list each step, module, type or test the plan holds beyond it. Keep one only for something that exists now. Cut anything kept for later or for symmetry, or put it to the builder as follow-on work.
-6. **Get it reviewed.** Send the plan to an agent for feedback on the approach and on the three checks. Where a step crosses a trust boundary (input, storage, network, sign-in, an adapter), edits config, or adds a package, send it to another agent for a STRIDE review too. Give each the plan and the repo, not this conversation, and weigh each point on its merits.
-7. **Get the builder's go.** Show the builder the reviewed plan: the narrative, the blocks, the model changes and the decisions. Ask any design, product or implementation question still open. Start building once the builder approves the plan.
+   - **Each question is worth asking.** Every option meets the goal, and the question shows what the builder would be judging, such as the actual wording. Cut an option that doesn't meet the goal. If one is left, it's the plan, not a question.
+7. **Get it reviewed.** Send the plan to an agent for feedback on the approach and on the four checks. Where a step crosses a trust boundary (input, storage, network, sign-in, an adapter), edits config, or adds a package, send it to another agent for a STRIDE review too. Give each the plan and the repo, not this conversation, and weigh each point on its merits.
+8. **Get the builder's go.** Show the builder the reviewed plan: the narrative, the blocks, the model changes and the decisions. Ask any design, product or implementation question still open. Start building once the builder approves the plan.
 
 The plan and notes are working files: what lasts goes into decision records, model changes, scenarios and commits.
 
