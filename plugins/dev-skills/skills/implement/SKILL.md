@@ -13,7 +13,7 @@ The plan and each block's notes live under the agent directory, in `implement/<r
 
 ## Plan
 
-1. **State the goal.** One line at the top of the plan: what the user will be able to do or see. Read everything agreed first, the design included, and cover all of it: a title or an example names one case, and the goal is every case.
+1. **State the goal.** One line at the top of the plan: what the user will be able to do or see, covering everything agreed, not only the case in the title.
 2. **Read the model.** Read `warp.yaml`, run `warp model`, and read the decision records the change touches.
 3. **Narrate the change.** Step through what has to exist for the goal to be met, in the feature's own order, one piece per step. Each step places its piece in a module and says why: "a new card for X is a component, so it goes in `ui` under the component archetype"; "parsing the URL isn't domain logic, so it goes in `utils`". Where nothing fits, say so: that is where the design is. Mark each step that is a
    - **model change**: it adds or changes a module, archetype or reach in `warp.yaml`;
