@@ -27,8 +27,8 @@ Do this before commits go to `main` by any route, and before you open or update 
    don't tell it what to look for.
 2. If the range changes a `warp.yaml`, start a second subagent the same way, on
    [`agents/warp-reviewer.md`](agents/warp-reviewer.md).
-3. Fix what they find, then push. Tell the user what `warp-reviewer` flagged and what you did about it. Each rule it
-   lists as loosened is the user's to decide before the change reaches `main`.
+3. Fix what they find, then push. Tell the user what `warp-reviewer` refused and what you did about it. Each rule it
+   lists under **Builder decides** is the user's to decide before the change reaches `main`.
 4. If there is a pull request, check its title and description against [`writing`](rules/writing.md) and
    [`durable-writing`](rules/durable-writing.md) yourself, since the commit range doesn't include them.
 
