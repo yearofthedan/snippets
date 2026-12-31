@@ -2,10 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 const REVIEWER = 'dev-skills:warp-reviewer';
 const STRICTEST_FIRST = ['refused', 'builder decides', 'allowed'];
+const SHOWN_CHARACTERS = 8000;
 
 const realPath = (path) =>
   existsSync(path) || dirname(path) === path ? realpathSync(path) : join(realPath(dirname(path)), basename(path));
@@ -26,6 +27,7 @@ const drafts = join(state, 'drafts');
 const verdicts = join(state, 'verdicts');
 const draftFile = (key) => join(drafts, `${key}.yaml`);
 const draftHashFile = (key) => join(verdicts, 'drafts', key);
+const draftedFor = (key) => join(verdicts, 'paths', key);
 const verdictsOn = (key) => join(verdicts, 'reports', key);
 const draftsReadBy = (agent) => join(verdicts, 'readers', agent);
 const reportedFile = (agent) => join(verdicts, 'reported', agent);
@@ -34,6 +36,18 @@ const answer = (permissionDecision, permissionDecisionReason) => ({
   hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision, permissionDecisionReason },
 });
 const deny = (reason) => answer('deny', reason);
+const tell = (hookEventName, additionalContext) => ({ hookSpecificOutput: { hookEventName, additionalContext } });
+
+const sameFileInAnyWorktree = (path) => {
+  let folder = dirname(path);
+  while (!isDirectory(folder)) folder = dirname(folder);
+  const git = spawnSync('git', ['-C', folder, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--show-toplevel'], {
+    encoding: 'utf8',
+  });
+  if (git.status !== 0) return path;
+  const [shared, top] = git.stdout.trim().split('\n');
+  return join(shared, relative(top, path));
+};
 
 const isInATrialTree = (path) => {
   const real = realPath(path);
@@ -83,10 +97,12 @@ const gateAnEdit = (input, isReviewer) => {
     return deny(
       `${REVIEWER} refused this change to ${path}, and another review of the same change won’t alter that. Its report:\n\n${judged.report}`,
     );
-  if (judged) return answer('ask', `${REVIEWER} reviewed this change to ${path}. Its report:\n\n${judged.report}`);
+  if (judged?.verdict === 'allowed') return tell('PreToolUse', `${REVIEWER} allowed this change to ${path}. Tell the user it did, with its report; if you can’t speak to them, pass both to whoever started you:\n\n${judged.report}`);
+  if (judged) return answer('ask', `${REVIEWER} leaves this change to ${path} for you to decide. Its report:\n\n${judged.report}`);
 
   save(draftFile(key), proposed);
   save(draftHashFile(key), hash(proposed));
+  save(draftedFor(key), sameFileInAnyWorktree(path));
   return deny(
     `This change to ${path} needs a review before it can be made. The file as it would be is saved at ${draftFile(key)}. ` +
       `Start a new ${REVIEWER} agent, without choosing its model, and give it the repository’s directory, ${path}, that draft and your reason for the change. ` +
@@ -165,10 +181,29 @@ const gateAShellCommand = ({ command }, isReviewer, cwd) => {
       );
 };
 
+const refusalsBefore = (key) => {
+  const file = textOf(draftedFor(key));
+  const refusals = namesIn(join(verdicts, 'paths'))
+    .filter((other) => other !== key && textOf(draftedFor(other)) === file)
+    .map(strictestOn)
+    .filter((judged) => judged?.verdict === 'refused')
+    .map((judged) => judged.report);
+  const share = Math.floor(SHOWN_CHARACTERS / refusals.length);
+  const reports = refusals.map((report) => (report.length > share ? `${report.slice(0, share)} […]` : report));
+  return reports.length === 0
+    ? undefined
+    : tell(
+        'PostToolUse',
+        `Earlier changes to this warp.yaml were refused. Where this draft makes one of them again, reworded or not, judge whether it answers that refusal. Their reports:\n\n${reports.join('\n\n---\n\n')}`,
+      );
+};
+
 const noteTheDraftRead = ({ file_path }, agent) => {
   const path = realPath(file_path);
   const key = basename(path, '.yaml');
-  if (path === draftFile(key) && hash(textOf(path) ?? null) === textOf(draftHashFile(key))) save(join(draftsReadBy(agent), key), '');
+  if (path !== draftFile(key) || hash(textOf(path) ?? null) !== textOf(draftHashFile(key))) return undefined;
+  save(join(draftsReadBy(agent), key), '');
+  return refusalsBefore(key);
 };
 
 const recordTheReport = (report, agent, isHandedBack) => {

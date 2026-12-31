@@ -96,12 +96,8 @@ Agents the plugin supplies for the task tool:
 
 Extensions run in every omp session, declared in the plugin's [`package.json`](./plugins/dev-skills/package.json):
 
-- [`lessons`](./plugins/dev-skills/extensions/lessons.ts) — ends each request with a `<system-reminder>` holding the
-  skill's "When to capture" test, read from `skills/lessons/SKILL.md`, so the main session captures an incident before
-  it replies. The reminder goes in the request only, after everything else, so the saved session never holds it and
-  the cached prefix is unchanged. At session start, it says when incidents are waiting to be assessed, in its own
-  inbox and in each inbox that a line of the skill's `sources` file matches. The record stays on the machine, in `lessons/` under the agent
-  directory.
+- [`lessons`](./plugins/dev-skills/extensions/lessons.ts) — reminds the main session to capture an incident before it
+  replies, and says at session start when incidents are waiting to be assessed. The record stays on the machine
 - [`refuse-a-skipped-check`](./plugins/dev-skills/extensions/refuse-a-skipped-check.ts) — refuses a commit that
   skips or lacks the pre-commit hook, a push that skips the pre-push hook, and a push, commit or check task piped
   into another command, which hides its exit status. Which pushes a repo accepts is its own pre-push hook's call.
@@ -123,9 +119,9 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
 
 In Claude Code the plugin runs hooks, declared in [`hooks/hooks.json`](./plugins/dev-skills/hooks/hooks.json):
 
-- [`require-a-warp-review`](./plugins/dev-skills/extensions/require-a-warp-review.mjs) — denies a Write or Edit of a
-  `warp.yaml` until `warp-reviewer` has judged that exact change, then denies a refused one and asks the user about any
-  other, showing the report. It denies the common shell commands that write a `warp.yaml` too.
+- [`require-a-warp-review`](./plugins/dev-skills/extensions/require-a-warp-review.mjs) — has `warp-reviewer` judge
+  each `warp.yaml` edit before it is made: a refused edit is blocked, one that loosens a rule is put to the user, and
+  an allowed one goes through the normal permission flow. Common shell commands that write a `warp.yaml` are blocked
 
 ### [dev-worktree](./plugins/dev-worktree)
 A plugin for a checkout that several sessions share through worktrees.
