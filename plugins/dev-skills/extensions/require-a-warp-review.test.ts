@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, it } from 'node:test';
@@ -151,11 +151,15 @@ describe('an edit of warp.yaml', () => {
   }
 });
 
+const assertAllowed = (decision: Decision | undefined) => {
+  assert.equal(decision?.permissionDecision, undefined);
+  assert.match(decision?.additionalContext ?? '', /allowed/);
+};
+
 describe('a warp.yaml change the reviewer has judged', () => {
   for (const [report, permissionDecision] of [
     ['Refused\n\ndomain hides nothing.', 'deny'],
     ['Builder decides\n\nit raises a limit.', 'ask'],
-    ['Allowed. A module for a new part.', 'ask'],
     ['## **Refused**: domain hides nothing.', 'deny'],
     ['**Builder decides:** it raises a limit.', 'ask'],
   ]) {
@@ -168,16 +172,27 @@ describe('a warp.yaml change the reviewer has judged', () => {
     });
   }
 
-  it('asks for an edit that leaves the same file as the judged write', () => {
+  it('lets an allowed change through, handing the session the report to pass on', () => {
+    const report = 'Allowed. A module for a new part.';
+    review(report);
+    const decision = write();
+    assert.equal(decision?.permissionDecision, undefined);
+    assert.match(decision?.additionalContext ?? '', /dev-skills:warp-reviewer allowed/);
+    assert.match(decision?.additionalContext ?? '', /Tell the user/);
+    assert.match(decision?.additionalContext ?? '', /whoever started you/);
+    assert.ok(decision?.additionalContext?.includes(report));
+  });
+
+  it('lets through an edit that leaves the same file as the judged write', () => {
     review('Allowed');
     const same = { old_string: 'app: {}\n', new_string: 'app: {}\n  domain: {}\n' };
-    assert.equal(edit(same)?.permissionDecision, 'ask');
+    assertAllowed(edit(same));
   });
 
   it('takes the verdict from the closing text where the agent hands nothing back', () => {
     read(draftIn(write()));
     stop('Allowed');
-    assert.equal(write()?.permissionDecision, 'ask');
+    assertAllowed(write());
   });
 
   it('needs a new review once the proposed file differs', () => {
@@ -225,7 +240,59 @@ describe('a warp.yaml change the reviewer has judged', () => {
     read(draftIn(write()));
     stop('Waiting for warp to finish.');
     stop('Allowed');
-    assert.equal(write()?.permissionDecision, 'ask');
+    assertAllowed(write());
+  });
+});
+
+describe('a draft that follows a refusal', () => {
+  const shownOnReading = (content: string, file = warp) => read(draftIn(write(content, {}, file)), reviewer('a9'));
+
+  it('hands its reviewer every earlier refusal of that file', () => {
+    review('Refused: the first shape.');
+    review('Refused: the second shape.', reviewer('a2'), draftIn(write(`${AFTER}  ui: {}\n`)));
+    const shown = shownOnReading(`${AFTER}  # reworded\n`)?.additionalContext ?? '';
+    assert.match(shown, /the first shape/);
+    assert.match(shown, /the second shape/);
+    assert.match(shown, /answers/);
+  });
+
+  it('counts the same file in another worktree of the repository', () => {
+    const git = (...args: string[]) => spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args]);
+    git('init');
+    git('add', 'warp.yaml');
+    git('commit', '-m', 'warp');
+    const tree = `${repo}-tree`;
+    git('worktree', 'add', tree);
+    review('Refused: the first shape.');
+    assert.match(shownOnReading(`${AFTER}  ui: {}\n`, join(tree, 'warp.yaml'))?.additionalContext ?? '', /the first shape/);
+    rmSync(tree, { recursive: true, force: true });
+  });
+
+  it('keeps long reports within what a hook can hand over', () => {
+    review(`Refused: the first shape. ${'x'.repeat(9000)}`);
+    review(`Refused: the second shape. ${'x'.repeat(9000)}`, reviewer('a2'), draftIn(write(`${AFTER}  ui: {}\n`)));
+    const shown = shownOnReading(`${AFTER}  # reworded\n`)?.additionalContext ?? '';
+    assert.ok(shown.length < 10_000);
+    assert.match(shown, /the first shape/);
+    assert.match(shown, /the second shape/);
+  });
+
+  it('does not show a draft its own refusal', () => {
+    const draft = draftIn(write());
+    review('Refused', reviewer('a1'), draft);
+    assert.equal(read(draft, reviewer('a2')), undefined);
+  });
+
+  it('says nothing about verdicts that were not refusals', () => {
+    review('Allowed');
+    assert.equal(shownOnReading(`${AFTER}  ui: {}\n`), undefined);
+  });
+
+  it('says nothing about a refusal of another file', () => {
+    review('Refused: the first shape.');
+    const other = join(repo, 'plan/warp.yaml');
+    writeFileSync(other, BEFORE);
+    assert.equal(shownOnReading(AFTER, other), undefined);
   });
 });
 
