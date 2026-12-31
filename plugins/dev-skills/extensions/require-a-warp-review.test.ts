@@ -301,6 +301,7 @@ describe('a shell command that writes a warp.yaml', () => {
     'git -C packages restore warp.yaml',
     'if true; then cp /tmp/draft.yaml warp.yaml; fi',
     'x=$(cp /tmp/draft.yaml warp.yaml)',
+    'cp /tmp/draft.yaml warp.yaml # apply it',
     'A=1 sudo cp /tmp/draft.yaml warp.yaml',
     'cp /tmp/draft.yaml warp.yaml 2>/dev/null',
     'cp /tmp/draft.yaml \\\n  warp.yaml',

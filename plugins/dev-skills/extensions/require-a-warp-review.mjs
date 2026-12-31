@@ -68,7 +68,7 @@ const strictestOn = (key) =>
 
 const gateAnEdit = (input, isReviewer) => {
   const path = realPath(input.file_path);
-  if (isUnder(verdicts, path)) return deny(`${verdicts} holds the verdicts of ${REVIEWER}, which only its hooks write.`);
+  if (isUnder(verdicts, path)) return deny(`${verdicts} holds the verdicts of ${REVIEWER}, which only the plugin’s hooks may read or write.`);
   if (!isWarpYaml(path) && !isWarpYaml(input.file_path)) return undefined;
   if (isReviewer && isInATrialTree(path)) return undefined;
 
@@ -99,7 +99,13 @@ const SHELL_TOKEN = /[;&|()`\n]|\d?>[>|]?|<|(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\
 const commandsIn = (shell) => {
   const commands = [{ words: [], written: [] }];
   let redirect = '';
+  let isComment = false;
   for (const [token] of shell.replaceAll('\\\n', ' ').matchAll(SHELL_TOKEN)) {
+    if (token === '\n') isComment = false;
+    else if (isComment || token.startsWith('#')) {
+      isComment = true;
+      continue;
+    }
     const word = token.replace(/['"\\]/g, '');
     const isRedirect = /^(\d?>[>|]?|<)$/.test(token);
     if (/^[;&|()`\n]$/.test(token)) commands.push({ words: [], written: [] });
@@ -147,7 +153,7 @@ const namesTheVerdicts = (shell) =>
 
 const gateAShellCommand = ({ command }, isReviewer, cwd) => {
   if (namesTheVerdicts(command))
-    return deny(`${verdicts} holds the verdicts of ${REVIEWER}, which only its hooks write. The drafts are in ${drafts}.`);
+    return deny(`${verdicts} holds the verdicts of ${REVIEWER}, which only the plugin’s hooks may read or write. The drafts are in ${drafts}.`);
   const written = warpYamlsWrittenBy(command, cwd);
   if (written.length === 0) return undefined;
   if (!isReviewer)
@@ -155,7 +161,7 @@ const gateAShellCommand = ({ command }, isReviewer, cwd) => {
   return written.every((path) => isLiteral(path) && isInATrialTree(path))
     ? undefined
     : deny(
-        `This command writes a warp.yaml outside a trial tree. Apply the draft with cp to the full path, spelled out, of a warp.yaml in a git worktree under ${temp}.`,
+        `This command doesn’t give its warp.yaml as a full path, spelled out, in a git worktree under ${temp}. Apply the draft with cp to a path that is.`,
       );
 };
 
