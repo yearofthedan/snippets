@@ -121,6 +121,12 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   `mv`, `rm`, `git mv` or `git rm` of TypeScript or JavaScript through it, so the imports are fixed in the same call.
   A move or delete weaver can't take runs as written
 
+In Claude Code the plugin runs hooks, declared in [`hooks/hooks.json`](./plugins/dev-skills/hooks/hooks.json):
+
+- [`require-a-warp-review`](./plugins/dev-skills/extensions/require-a-warp-review.mjs) — denies a Write or Edit of a
+  `warp.yaml` until `warp-reviewer` has judged that exact change, then denies a refused one and asks the user about any
+  other, showing the report. It denies the common shell commands that write a `warp.yaml` too.
+
 ### [dev-worktree](./plugins/dev-worktree)
 A plugin for a checkout that several sessions share through worktrees.
 

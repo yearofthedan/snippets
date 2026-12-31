@@ -18,6 +18,12 @@ same name. Any other file applies as its frontmatter says: always, or to edits o
 
 Before creating or restructuring a doc page, also read [`writing-docs`](skills/writing-docs/SKILL.md).
 
+## Changing a warp.yaml
+
+Where the plugin is installed, its hooks deny a Write or Edit of a `warp.yaml` until a `dev-skills:warp-reviewer` agent
+has judged that exact change. The denial says what to give the agent. A refused change stays denied; for any other
+verdict, the hook asks the user, showing them the report.
+
 ## Before the work lands
 
 Do this before commits go to `main` by any route, and before you open or update a pull request.

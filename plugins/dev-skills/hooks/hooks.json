@@ -1,0 +1,95 @@
+{
+  "description": "Has dev-skills:warp-reviewer judge each warp.yaml edit before it is made",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Write(//**/warp.yaml)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"],
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/warp.yaml)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"],
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Write(//**/warp-gate/verdicts/**)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"],
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "if": "Edit(//**/warp-gate/verdicts/**)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"],
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"]
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"]
+          }
+        ]
+      },
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"]
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Read(//**/warp-gate/drafts/**)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"]
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^dev-skills:warp-reviewer$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/extensions/require-a-warp-review.mjs"]
+          }
+        ]
+      }
+    ]
+  }
+}
