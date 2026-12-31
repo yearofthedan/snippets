@@ -42,25 +42,25 @@ const edit = (input: Record<string, unknown>) => ({ toolName: 'edit', input });
 describe('a change to the app’s own shape', () => {
   it('asks the builder, naming the file', async () => {
     asked.length = 0;
-    assert.equal(await handler()(edit({ path: 'warp.yaml' }), answering(true)), undefined);
+    assert.equal(await handler()(edit({ path: 'tsconfig.json' }), answering(true)), undefined);
     assert.equal(asked.length, 1);
-    assert.match(asked[0]?.title ?? '', /warp\.yaml/);
+    assert.match(asked[0]?.title ?? '', /tsconfig\.json/);
   });
 
   it('refuses it when the builder says no', async () => {
-    assert.deepEqual(await handler()(edit({ path: 'warp.yaml' }), answering(false)), {
+    assert.deepEqual(await handler()(edit({ path: 'tsconfig.json' }), answering(false)), {
       block: true,
-      reason: 'The change to `warp.yaml` was not allowed.',
+      reason: 'The change to `tsconfig.json` was not allowed.',
     });
   });
 
   it('refuses it when the dialog is dismissed', async () => {
-    const refused = await handler()(edit({ path: 'warp.yaml' }), answering(undefined));
+    const refused = await handler()(edit({ path: 'tsconfig.json' }), answering(undefined));
     assert.match(refused?.reason ?? '', /was not allowed/);
   });
 
   it('refuses it, without asking, where there is nobody to ask', async () => {
-    const refused = await handler()(edit({ path: 'warp.yaml' }), nobodyToAsk());
+    const refused = await handler()(edit({ path: 'tsconfig.json' }), nobodyToAsk());
     assert.match(refused?.reason ?? '', /nobody to ask/);
   });
 
@@ -74,9 +74,9 @@ describe('a change to the app’s own shape', () => {
 
   it('asks about a hashline target', async () => {
     asked.length = 0;
-    await handler()(edit({ path: '[warp.yaml#1A2B]' }), answering(false));
+    await handler()(edit({ path: '[tsconfig.json#1A2B]' }), answering(false));
     assert.equal(asked.length, 1);
-    assert.match(asked[0]?.title ?? '', /warp\.yaml/);
+    assert.match(asked[0]?.title ?? '', /tsconfig\.json/);
   });
 
   it('says nothing about a file that is not the app’s shape', async () => {
@@ -85,10 +85,16 @@ describe('a change to the app’s own shape', () => {
     assert.equal(asked.length, 0);
   });
 
+  it('leaves warp.yaml to its reviewer', async () => {
+    asked.length = 0;
+    assert.equal(await handler()(edit({ path: 'warp.yaml' }), answering(true)), undefined);
+    assert.equal(asked.length, 0);
+  });
+
   it('says nothing about another tool', async () => {
     asked.length = 0;
     assert.equal(
-      await handler()({ toolName: 'read', input: { path: 'warp.yaml' } }, answering(true)),
+      await handler()({ toolName: 'read', input: { path: 'tsconfig.json' } }, answering(true)),
       undefined,
     );
     assert.equal(asked.length, 0);

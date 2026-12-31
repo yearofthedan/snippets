@@ -12,10 +12,10 @@ export type Extension = {
   ): void;
 };
 
-const THE_APPS_SHAPE: Record<string, true> = { 'warp.yaml': true, 'tsconfig.json': true };
+const THE_APPS_SHAPE: Record<string, true> = { 'tsconfig.json': true };
 
 const DETAIL =
-  '`warp.yaml` declares the app’s modules, and what may import what; `tsconfig.json` is the program they are read from. Change them when the app’s shape changes, not to quiet a check.';
+  '`tsconfig.json` sets which files make up the app, and so which modules the checks see: they skip a file it leaves out. Change it when the app’s shape changes, not to quiet a check.';
 
 const appFiles = (input: Record<string, unknown>): string[] => {
   const { path, paths } = input;

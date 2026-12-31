@@ -110,6 +110,12 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
   shell call with no `name` that would hold the shell: one that waits for readiness, or a pty with no deadline
 - [`refuse-a-linked-node-modules`](./plugins/dev-skills/extensions/refuse-a-linked-node-modules.ts) — refuses a
   link to another checkout's `node_modules`, which pnpm can reinstall through and so break the other checkout
+- [`ask-before-an-architecture-change`](./plugins/dev-skills/extensions/ask-before-an-architecture-change.ts) — asks
+  the builder before an edit or write of a `tsconfig.json`, and refuses it where there is nobody to ask
+- [`require-a-warp-review`](./plugins/dev-skills/extensions/require-a-warp-review.ts) — has `warp-reviewer` judge each
+  `write` of a `warp.yaml` before it is made: a refused one is blocked, one that loosens a rule is put to the builder,
+  or blocked where there is nobody to ask, and an allowed one goes through with its report shown. Most other ways of
+  changing the file are blocked and sent to `write`; the extension's `shortcut:` comment lists the ones it doesn't see
 - [`report-warp-findings`](./plugins/dev-skills/extensions/report-warp-findings.ts) — after each edit in a repository
   that keeps a `warp.yaml`, runs `./do warp diff` in the repository of the edited file and reports what the edit made
   new or worse, or that warp could not check it
