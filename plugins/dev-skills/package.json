@@ -1,6 +1,6 @@
 {
   "name": "dev-skills",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "private": true,
   "type": "module",
   "omp": {
@@ -14,6 +14,7 @@
       "./extensions/weigh-options-when-asked.ts",
       "./extensions/cache-guard.ts",
       "./extensions/ask-before-an-architecture-change.ts",
+      "./extensions/require-a-warp-review.ts",
       "./extensions/report-warp-findings.ts",
       "./extensions/weaver-rewrite.ts"
     ]
