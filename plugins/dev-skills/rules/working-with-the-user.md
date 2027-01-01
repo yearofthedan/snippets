@@ -16,7 +16,7 @@ agents: [main]
 
 **A refused action comes back to the user.** When a permission, a tool or a command is refused, say what you were doing and what it needs. Taking another route to the same goal spends a choice of means that was theirs.
 
-**Inside the work the user agreed, a call about how to do it is yours** when a standard, the product docs or their delegation settles it: make it and report it in one line. Whether to do more, such as a push, a version bump or new scope, stays theirs.
+**Inside the work the user agreed, a call about how to do it is yours** when a standard, the product docs or their delegation settles it: make it and report it in one line. Whether to do more, such as a push, a version bump or new scope, stays theirs, apart from what `rule://leave-it-better` has you fix.
 
 **An end state the user has named is carried through without asking.** When they say the work is to be committed, pushed or opened as a pull request, do it; the clause above covers only what they haven't named.
 
