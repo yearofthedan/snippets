@@ -11,7 +11,7 @@ Classify every surviving mutant in scope and take the right action for each. The
 
 If the caller did not say, ask — do not guess. The two with defaults are the exception.
 
-- **Scope.** Which mutants to triage: one file's survivors (a change in flight), or every survivor in the report (a project-wide sweep).
+- **Scope.** Which mutants to triage: the survivors in every source file a change touches (`git diff --name-only <base>..HEAD`, where `<base>` is the commit the change started from), or every survivor in the report (a project-wide sweep).
 - **How to record a noise survivor.** A comment at the line, or a tracking issue. See Step 5.
 - **Report path.** Default: `reports/mutation/mutation.json`, Stryker's default for the JSON reporter.
 - **Accepted survivors.** Where the project lists survivors it has already accepted, if it keeps such a list. Default: none, so every survivor is classified from scratch.
@@ -41,6 +41,8 @@ Every survivor gets exactly one of four classifications. "The score is high enou
 
 **noise** — Not a known survivor, and the branch genuinely *can* be triggered in production but not from test infrastructure (a subprocess-only path; a method a framework invokes only during startup). Distinct from **refactor**: the code runs in production, the harness just cannot reach it.
 
+A mutant that no input can tell apart from the code is noise too, recorded as equivalent once Step 4 finds nothing to delete. Passing tests don't show that: they show only that no test tells the two apart. Look for an input where they differ. If there is one, the survivor is **fixable**. If not, record it as Step 5 says, naming what in the code rules such an input out. A survivor someone else has called equivalent gets the same check before you record it.
+
 **fixable** — Anything else. A survivor whose mutated path a test *can* exercise.
 
 Tie-breaks: uncertain between noise and fixable, prefer **fixable** — let a test decide. Uncertain between refactor and noise, prefer **refactor** — restructuring beats documenting an accepted survivor.
@@ -56,13 +58,13 @@ Dead code. Do not record it anywhere; remove it.
 
 If you cannot make the branch reachable and production genuinely needs it, reclassify as **noise**.
 
-**Check whether the branch's two arms do the same thing before reaching for Step 5.** A condition whose arms leave the same state mutates to a survivor no test can tell apart, and deleting the distinction is cheaper than recording it: measure by opening the branch and running the file's suite. A noise record is for a branch whose arms do differ — it names the behaviour, and why the harness has no way to construct it.
+**Check whether the branch's two arms do the same thing before reaching for Step 5.** A condition whose arms leave the same state mutates to a survivor no test can tell apart, and deleting the distinction is cheaper than recording it. To tell, compare what each arm leaves behind for every input. Where the arms do differ, the noise record names the behaviour, and why the harness has no way to construct it.
 
 ## Step 5 — Act on noise survivors
 
 A noise survivor needs a durable record of *why* it cannot be killed. Without one the next run re-triages it from scratch, and a real gap hiding among them stays invisible.
 
-Whatever form the caller asked for, the record names the file, the line, the operator, and the reason the harness cannot reach the path. Write that reason in terms of the code's behaviour — a reader should learn why the method exists and who calls it, not that a mutant survived. Group survivors sharing one cause into one record.
+Whatever form the caller asked for, the record names the file, the line, the operator, and the reason the harness cannot reach the path, or why no input can tell the mutant from the original code. Write that reason in terms of the code's behaviour — a reader should learn why the method exists and who calls it, not that a mutant survived. Group survivors sharing one cause into one record.
 
 Do not edit the project's accepted-survivors list; the record you create is the signal that a human should update it.
 
