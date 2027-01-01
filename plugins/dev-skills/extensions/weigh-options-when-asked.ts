@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 export type Message = { role?: string; content?: unknown };
 type Context = { agent?: { kind?: string } };
 export type ContextResult = { messages: Message[] } | undefined;
@@ -15,13 +12,12 @@ const ASKS_FOR_A_JUDGEMENT =
   /\b(do you think|what do you think|should (we|i)|which (one |option )?(is|would be|do you) |(is|would) it (be )?(worth|better)|would you (recommend|go|pick|choose)|do you recommend|what would you)/i;
 
 export default function weighOptionsWhenAsked(pi: Extension): void {
-  const skill = readFileSync(join(import.meta.dirname, '..', 'skills', 'weighing-options', 'SKILL.md'), 'utf8');
   const note = {
     role: 'user',
     content: [
       {
         type: 'text',
-        text: `<system-reminder>The builder's latest message asks for a judgement. Answer it by the steps of the weighing-options skill, below.\n\n${skill}</system-reminder>`,
+        text: "<system-reminder>The builder's latest message asks for a judgement. Before answering, read skill://weighing-options and follow it.</system-reminder>",
       },
     ],
   };

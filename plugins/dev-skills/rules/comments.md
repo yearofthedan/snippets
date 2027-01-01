@@ -1,5 +1,5 @@
 ---
-alwaysApply: true
+description: "Read before writing a comment in code or configuration. There is almost never a reason for one; the exceptions are `shortcut:`, `workaround:` and text a tool reads."
 ---
 # Comments
 

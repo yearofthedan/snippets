@@ -1,5 +1,5 @@
 #!/bin/sh
-# help: Install Ponytail, dev-skills and dev-worktree into omp, or upgrade whichever is behind.
+# help: Install dev-skills and dev-worktree into omp, or upgrade whichever is behind.
 set -eu
 
 if ! command -v omp >/dev/null 2>&1; then
@@ -38,11 +38,18 @@ plugin() {
   changed=1
 }
 
-marketplace ponytail DietrichGebert/ponytail
 marketplace snippets yearofthedan/snippets
-plugin Ponytail ponytail@ponytail
 plugin dev-skills dev-skills@snippets
 plugin dev-worktree dev-worktree@snippets
+# shortcut: uninstalls Ponytail, which earlier versions of this script installed, remove when no host lists ponytail@ponytail
+if omp plugin list --json | grep -qF '"ponytail@ponytail"'; then
+  omp plugin uninstall ponytail@ponytail
+  echo "Uninstalled Ponytail."
+  changed=1
+fi
+if omp plugin marketplace list | grep -qF DietrichGebert/ponytail; then
+  omp plugin marketplace remove ponytail
+fi
 if [ -n "$changed" ]; then
   echo "Start a new OMP session to load the changes."
 fi
