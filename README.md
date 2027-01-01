@@ -34,7 +34,7 @@ transcripts on this machine. The transcripts and everything extracted from them 
 A plugin of development rules and skills.
 
 Most rules load in full into every omp session. `comments` loads as one line and is read when needed, and
-`comments-tripwire` fires on an edit. A repo replaces a rule with a file of the same name in its own `.omp/rules/`.
+`comments-tripwire` and `comments-ending` fire on an edit. A repo replaces a rule with a file of the same name in its own `.omp/rules/`.
 Claude Code doesn't load them, so a session there follows
 [`claude-code.md`](./plugins/dev-skills/claude-code.md), which says what to read and which reviews to run.
 
@@ -47,8 +47,9 @@ Claude Code doesn't load them, so a session there follows
 - [`durable-writing`](./plugins/dev-skills/rules/durable-writing.md) — relevance, placement, and living docs versus
   dated records
 - [`comments`](./plugins/dev-skills/rules/comments.md) — when a comment is allowed, and what replaces it otherwise
-- [`comments-tripwire`](./plugins/dev-skills/rules/comments-tripwire.md) — interrupts an edit that adds a comment
-  without an allowed prefix and points the agent at `comments`
+- [`comments-tripwire`](./plugins/dev-skills/rules/comments-tripwire.md) and
+  [`comments-ending`](./plugins/dev-skills/rules/comments-ending.md) — catch a comment without an allowed prefix, or
+  without its ending, as an edit is made
 - [`start-from-what-exists`](./plugins/dev-skills/rules/start-from-what-exists.md) — find what already covers a
   test, doc, helper or rule and add only the difference, with nothing that wasn't asked for
 - [`rules-in-tension`](./plugins/dev-skills/rules/rules-in-tension.md) — when two rules point different ways,
@@ -56,10 +57,8 @@ Claude Code doesn't load them, so a session there follows
 - [`leave-it-better`](./plugins/dev-skills/rules/leave-it-better.md) — fix and tidy the code being worked in, skip
   what hardly anyone would hit, and say what was done
 
-`comments`' prefix list is repeated in `comments-tripwire`'s pattern and in the comment checks of repos that adopt
-it. The tripwire checks only how a comment starts and knows only the tool directives its pattern names, so a repo's
-check may differ; a prefix
-added to or dropped from `comments` changes the tripwire and those checks too.
+The prefixes and endings in `comments` are repeated in the patterns of `comments-tripwire` and `comments-ending`, and in
+the comment checks of repos that adopt it, so change them together. A repo's check may allow different tool directives.
 
 Skills load when a task calls for them:
 
@@ -121,7 +120,7 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
 - [`require-a-warp-review`](./plugins/dev-skills/extensions/require-a-warp-review.ts) — has `warp-reviewer` judge each
   `write` of a `warp.yaml` before it is made: a refused one is blocked, one that loosens a rule is put to the builder,
   or blocked where there is nobody to ask, and an allowed one goes through with its report shown. Most other ways of
-  changing the file are blocked and sent to `write`; the extension's `shortcut:` comment lists the ones it doesn't see
+  changing the file are blocked and sent to `write`; the extension's `simplified:` comment lists the ones it doesn't see
 - [`report-warp-findings`](./plugins/dev-skills/extensions/report-warp-findings.ts) — after each edit in a repository
   that keeps a `warp.yaml`, runs `./do warp diff` in the repository of the edited file and reports what the edit made
   new or worse, or that warp could not check it

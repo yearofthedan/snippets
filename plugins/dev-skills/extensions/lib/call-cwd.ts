@@ -6,8 +6,8 @@ import { environmentOf, wordsPerCommand } from './shell-words.ts';
 
 const UNICODE_SPACES = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g;
 
-/* shortcut: the Windows forms — a drive alias, a stray `:` before `\` or a drive letter,
-   `\\?\` — are not read, since no session here runs on Windows; read them if one does. */
+/* simplified: the Windows forms — a drive alias, a stray `:` before `\` or a drive letter,
+   `\\?\` — are not read, since no session here runs on Windows; upgrade when one does. */
 export const resolveCallCwd = (named: string, sessionCwd: string): string => {
   let at = /^:(?=[/~]|\.\.?[/\\])/.test(named) ? named.slice(1) : named;
   if (at.startsWith('@/') || at === '@~' || at.startsWith('@~/')) at = at.slice(1);

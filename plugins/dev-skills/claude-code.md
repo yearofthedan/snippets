@@ -10,7 +10,7 @@ Paths are relative to this page's folder. Read the files from `main` of `yearoft
 
 ## Before writing code or docs
 
-Read every file in [`rules/`](rules) except `comments-tripwire.md`, which only OMP can fire. They apply for the whole
+Read every file in [`rules/`](rules) except `comments-tripwire.md` and `comments-ending.md`, which only OMP can fire. They apply for the whole
 session. A rule marked `agents: [main]` does not apply to a subagent.
 
 Then look in the `.omp/rules/` folder of the repository you are changing. A file there replaces the plugin rule of the

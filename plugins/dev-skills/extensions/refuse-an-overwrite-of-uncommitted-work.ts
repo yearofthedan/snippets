@@ -58,8 +58,8 @@ const overwriteRefusal = (
   return `${names} ${dirty.length === 1 ? 'has' : 'have'} uncommitted changes that \`git ${subcommand}\` would overwrite. If they are yours to undo, run \`${stash}\`, which undoes them and keeps a copy. Leave the stash in place: every worktree shares the list, so \`git stash pop\` can take someone else's. If any of the changes aren't yours, ask the builder.`;
 };
 
-/* shortcut: a folder missing when the command is read is taken as new, so uncommitted work the command moves
-   there passes; read `mv` once a session is seen to do that. */
+/* simplified: a folder missing when the command is read is taken as new, so uncommitted work the command moves
+   there passes; upgrade when a session is seen to move work into a new folder. */
 const folderAtRisk = (cwd: string, dirIfCdFails: string | undefined): string | undefined => {
   if (existsSync(cwd)) return cwd;
   return dirIfCdFails !== undefined && repositoryRoot(dirIfCdFails) !== undefined ? dirIfCdFails : undefined;

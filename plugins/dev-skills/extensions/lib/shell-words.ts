@@ -1,8 +1,8 @@
 type Command = { words: string[]; targets: string[]; pipesOut: boolean };
 type Heredoc = { word: string; tabs: boolean };
 
-/* shortcut: a target or a file argument holding `$` or a backtick is neither refused nor followed,
-   since resolving it means running the shell; read it once a session is seen to write through one. */
+/* simplified: a target or a file argument holding `$` or a backtick is neither refused nor followed,
+   since resolving it means running the shell; upgrade when a session is seen to write through one. */
 export const UNRESOLVED = /[`$]/;
 
 const commandsIn = (line: string): Command[] => {
@@ -140,10 +140,10 @@ const commandsIn = (line: string): Command[] => {
   return commands;
 };
 
-/* shortcut: escapes, `$(…)` and `bash -c` hide a command from the callers of `wordsPerCommand`, which
+/* simplified: escapes, `$(…)` and `bash -c` hide a command from the callers of `wordsPerCommand`, which
    read its words; a `<<` inside `$((…))` is read as a heredoc, so it skips the rest of the input; and
    a process substitution of more than one word, such as `>(grep foo)`, is read as files, so it refuses
-   rather than letting a write through; read a hidden command once a session is seen to use one. */
+   rather than letting a write through; upgrade when a session is seen to hide a command one of these ways. */
 export const wordsPerCommand = (line: string): string[][] =>
   commandsIn(line)
     .map(({ words }) => words)

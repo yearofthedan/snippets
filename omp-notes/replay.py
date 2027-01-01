@@ -83,8 +83,8 @@ def advisor_name(path):
 def watchdog_instructions(name):
     """Shared and per-advisor `instructions: |` blocks from the user-level roster, as they read today.
 
-    shortcut: reads only `- name:` and `instructions: |` block scalars, the shape this roster uses;
-    a roster using other YAML forms needs a real parser."""
+    simplified: reads only `- name:` and `instructions: |` block scalars, the shape this roster uses;
+    upgrade when a roster uses other YAML forms."""
     if not os.path.exists(WATCHDOG):
         return ""
     lines = open(WATCHDOG, encoding="utf-8").read().splitlines()

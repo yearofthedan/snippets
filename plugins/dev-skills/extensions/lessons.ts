@@ -42,8 +42,8 @@ export const captureTest = (skillText: string): string => {
 };
 
 export default function lessons(pi: Extension): void {
-  /* shortcut: a named profile (`omp --profile`) keeps its agent directory elsewhere, so its sessions read and point
-     at the default one; resolve the active directory once a profile is used for real work. */
+  /* simplified: a named profile (`omp --profile`) keeps its agent directory elsewhere, so its sessions read and point
+     at the default one; upgrade when a profile is used for real work. */
   const agentDirectory = process.env.PI_CODING_AGENT_DIR ?? join(homedir(), '.omp', 'agent');
   const lessonsDirectory = join(agentDirectory, 'lessons');
   const inbox = join(lessonsDirectory, 'inbox.md');
