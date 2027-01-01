@@ -1,11 +1,11 @@
 ---
 name: slice
-description: Use when the builder asks what's next on an epic, or what to pick up next. Walks the epic's demo against the app as it is today and proposes backlog entries for what is still missing, in demo order, for the builder to agree.
+description: Use when the builder asks to slice an epic or what's next on one, or asks what to pick up next and the backlog is empty. Walks the epic's demo against the app as it is today and proposes backlog entries for what is still missing, in demo order, for the builder to agree.
 ---
 
 # Slicing an epic
 
-For the main session, when the builder asks what's next on an epic, or what to pick up next. This skill writes backlog entries: `implement` takes one entry at a time as the change it plans.
+For the main session, when the builder asks to slice an epic or what's next on one. When they ask what's next without naming an epic, answer with the backlog's first entry and stop there; slice only when the backlog is empty. This skill writes backlog entries: `implement` takes one entry at a time as the change it plans.
 
 ## What the project supplies
 
