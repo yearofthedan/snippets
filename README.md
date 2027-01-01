@@ -86,12 +86,12 @@ Skills load when a task calls for them:
 
 Agents the plugin supplies for the task tool:
 
-- [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one block of an `implement` plan,
-  test first, in the directory its dispatch names, and commits it
+- [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds the code and tests for one block of
+  an `implement` plan, test first, in the directory its dispatch names, and commits them
 - [`block-reviewer`](./plugins/dev-skills/agents/block-reviewer.md) — reviews one block of an `implement` plan for
   bugs, whether it builds what its steps promised, and its shape
-- [`prose-reviewer`](./plugins/dev-skills/agents/prose-reviewer.md) — reviews the prose a git range adds or changes, and the doc sections it
-  touches, and returns cuts and rewrites
+- [`prose-reviewer`](./plugins/dev-skills/agents/prose-reviewer.md) — reviews the prose a git range adds or changes in files, and the doc
+  sections it touches, and returns cuts and rewrites
 - [`warp-reviewer`](./plugins/dev-skills/agents/warp-reviewer.md) — judges a change to `warp.yaml`, as a draft or a
   git range, and allows it or refuses it with a better shape
 - [`verifier`](./plugins/dev-skills/agents/verifier.md) — checks a finished change against the plan it was built
@@ -152,7 +152,7 @@ Extensions, declared in the plugin's [`package.json`](./plugins/dev-worktree/pac
 A plugin for a checkout that holds one change.
 
 - [`landing-a-block`](./plugins/dev-mainline/skills/landing-a-block/SKILL.md) — builds each block on the checkout's
-  own branch and lands it as commits there; where an `integrate` tool is installed, asks it to ship each block and
+  own branch and lands it as a commit there; where an `integrate` tool is installed, asks it to ship each block and
   then the finished change
 
 ### Installing, testing and versioning the plugins

@@ -13,7 +13,7 @@ Build the block in the checkout this session runs in, on the branch it is on. Di
 
 ## Land
 
-A block lands when its commits are on that branch and the project's check passes on them. Then call `integrate`. It rebases the branch onto `origin/main`, asks for the branch to be shipped and returns, so set up the next block while it ships. Its answer arrives as a message. Fix a failure in the block being built: the next `integrate` carries the fix. When a rebase stops on a conflict, resolve it, run the check again and call `integrate` again. When it sends nothing, carry on: the builder ships the branch.
+A block lands when its commit is on that branch and the project's check passes on it. Then call `integrate`. It rebases the branch onto `origin/main`, asks for the branch to be shipped and returns, so set up the next block while it ships. Its answer arrives as a message. Fix a failure in the block being built: the next `integrate` carries the fix. When a rebase stops on a conflict, resolve it, run the check again and call `integrate` again. When it sends nothing, carry on: the builder ships the branch.
 
 ## Finish
 
