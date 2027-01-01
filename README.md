@@ -88,7 +88,7 @@ Agents the plugin supplies for the task tool:
 - [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one block of an `implement` plan,
   test first, in the directory its dispatch names, and commits it
 - [`block-reviewer`](./plugins/dev-skills/agents/block-reviewer.md) — reviews one block of an `implement` plan for
-  bugs in the code it works in, whether it builds what its steps promised, and its shape
+  bugs, whether it builds what its steps promised, and its shape
 - [`prose-reviewer`](./plugins/dev-skills/agents/prose-reviewer.md) — reviews the prose a git range adds or changes, and the doc sections it
   touches, and returns cuts and rewrites
 - [`warp-reviewer`](./plugins/dev-skills/agents/warp-reviewer.md) — judges a change to `warp.yaml`, as a draft or a
