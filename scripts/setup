@@ -41,15 +41,6 @@ plugin() {
 marketplace snippets yearofthedan/snippets
 plugin dev-skills dev-skills@snippets
 plugin dev-worktree dev-worktree@snippets
-# simplified: uninstalls Ponytail, which earlier versions of this script installed; upgrade when no host lists ponytail@ponytail
-if omp plugin list --json | grep -qF '"ponytail@ponytail"'; then
-  omp plugin uninstall ponytail@ponytail
-  echo "Uninstalled Ponytail."
-  changed=1
-fi
-if omp plugin marketplace list | grep -qF DietrichGebert/ponytail; then
-  omp plugin marketplace remove ponytail
-fi
 if [ -n "$changed" ]; then
   echo "Start a new OMP session to load the changes."
 fi
