@@ -22,18 +22,19 @@ Before creating or restructuring a doc page, also read [`writing-docs`](skills/w
 
 Do this before commits go to `main` by any route, and before you open or update a pull request.
 
-1. Commit the change. Where it changes a doc page, start a subagent to review the pages, once: a change already reviewed,
-   such as by `implement`, isn't reviewed again. Have it read this page and follow
+1. Commit the change. Where it changes a doc page, start a subagent to review the pages, unless they have had a prose review,
+   as [`implement`](skills/implement/SKILL.md) gives each block. Have it read this page and follow
    [`agents/prose-reviewer.md`](agents/prose-reviewer.md). Give it `<range> -- <pages>` and the repository's directory,
    and don't tell it what to look for.
-2. If the range changes a `warp.yaml`, have a subagent read this page and follow
+2. If the range changes a `warp.yaml` that `warp-reviewer` hasn't checked, have a subagent read this page and follow
    [`agents/warp-reviewer.md`](agents/warp-reviewer.md), with the range and the directory.
-3. Fix what matters, with no second prose review, then push. Tell the user what `warp-reviewer` refused and what you
+3. Fix what matters and commit, with no second prose review, then push. Tell the user what `warp-reviewer` refused and what you
    did about it. Each rule it lists under **Builder decides** is the user's to decide before the change reaches `main`.
 4. If there is a pull request, check its title and description against [`writing`](rules/writing.md) and
    [`durable-writing`](rules/durable-writing.md) yourself.
 
-Where you can't start a subagent, follow the same files yourself.
+Where you can't start a subagent, follow `prose-reviewer.md` and `warp-reviewer.md` yourself, where steps 1 and 2
+call for them.
 
 ## Subagents
 
