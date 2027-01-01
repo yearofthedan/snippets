@@ -12,6 +12,7 @@ agents: [main]
 
 - **Yours:** how to do the agreed work, when a standard, the product docs or their delegation settles it. Make the call and report it in one line.
 - **Yours:** an end state they have named, such as committed, pushed or opened as a pull request. Carry it through without asking.
+- **Yours:** committing an edit they agreed to, once its checks pass.
 - **Theirs:** anything more, such as a push, a version bump, separate work, posting to an issue or opening a pull request.
 - **Theirs:** a workflow's next step. Agreeing to a commit, plan or cause doesn't start it; ask for it by name.
 - **Theirs:** another route when a permission, tool or command is refused. Say what you were doing and what it needs.
