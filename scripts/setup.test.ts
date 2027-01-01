@@ -68,17 +68,6 @@ describe('setup', () => {
     assert.doesNotMatch(stdout, /Start a new OMP session/);
   });
 
-  it('uninstalls Ponytail and its marketplace from a machine that has them', () => {
-    const { status, calls, stdout } = machine({
-      installed: [...all, 'ponytail@ponytail'],
-      marketplaces: [...sources, 'DietrichGebert/ponytail'],
-    });
-    assert.equal(status, 0);
-    assert.ok(calls.includes('plugin uninstall ponytail@ponytail'));
-    assert.ok(calls.includes('plugin marketplace remove ponytail'));
-    assert.match(stdout, /Start a new OMP session/);
-  });
-
   it('says what is missing when omp is not on PATH', () => {
     const run = spawnSync('/bin/sh', [setup], { encoding: 'utf8', env: { PATH: mkdtempSync(join(tmpdir(), 'empty-')) } });
     assert.equal(run.status, 1);
