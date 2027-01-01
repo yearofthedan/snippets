@@ -29,16 +29,14 @@ esac
   return { ...run, calls: readFileSync(join(dir, 'calls'), 'utf8').split('\n').filter(Boolean) };
 };
 
-const all = ['ponytail@ponytail', 'dev-skills@snippets', 'dev-worktree@snippets'];
-const sources = ['DietrichGebert/ponytail', 'yearofthedan/snippets'];
+const all = ['dev-skills@snippets', 'dev-worktree@snippets'];
+const sources = ['yearofthedan/snippets'];
 
 describe('setup', () => {
-  it('adds both marketplaces and installs every plugin on a fresh machine', () => {
+  it('adds the marketplace and installs every plugin on a fresh machine', () => {
     const { status, calls, stdout } = machine();
     assert.equal(status, 0);
     for (const call of [
-      'plugin marketplace add DietrichGebert/ponytail',
-      'plugin install ponytail@ponytail',
       'plugin marketplace add yearofthedan/snippets',
       'plugin install dev-skills@snippets',
       'plugin install dev-worktree@snippets',
@@ -47,20 +45,19 @@ describe('setup', () => {
     assert.equal(stdout.match(/Start a new OMP session/g)?.length, 1);
   });
 
-  it('refreshes each catalog and upgrades only the plugin that is behind', () => {
+  it('refreshes the catalog and upgrades only the plugin that is behind', () => {
     const { status, calls, stdout } = machine({
       installed: all,
       marketplaces: sources,
       outdated: ['dev-skills@snippets (user): 0.6.2 -> 0.7.2'],
     });
     assert.equal(status, 0);
-    assert.ok(calls.includes('plugin marketplace update ponytail'));
     assert.equal(calls.filter((call) => call === 'plugin marketplace update snippets').length, 1);
     assert.ok(calls.includes('plugin upgrade dev-skills@snippets'));
-    assert.ok(!calls.includes('plugin upgrade ponytail@ponytail'));
+    assert.ok(!calls.includes('plugin upgrade dev-worktree@snippets'));
     assert.ok(!calls.some((call) => call.startsWith('plugin install') || call.startsWith('plugin marketplace add')));
     assert.match(stdout, /Upgraded dev-skills: 0\.6\.2 -> 0\.7\.2\./);
-    assert.match(stdout, /Ponytail is up to date\./);
+    assert.match(stdout, /dev-worktree is up to date\./);
     assert.match(stdout, /Start a new OMP session/);
   });
 
@@ -69,6 +66,17 @@ describe('setup', () => {
     assert.equal(status, 0);
     assert.ok(!calls.some((call) => /^plugin (install|upgrade [^-])/.test(call)));
     assert.doesNotMatch(stdout, /Start a new OMP session/);
+  });
+
+  it('uninstalls Ponytail and its marketplace from a machine that has them', () => {
+    const { status, calls, stdout } = machine({
+      installed: [...all, 'ponytail@ponytail'],
+      marketplaces: [...sources, 'DietrichGebert/ponytail'],
+    });
+    assert.equal(status, 0);
+    assert.ok(calls.includes('plugin uninstall ponytail@ponytail'));
+    assert.ok(calls.includes('plugin marketplace remove ponytail'));
+    assert.match(stdout, /Start a new OMP session/);
   });
 
   it('says what is missing when omp is not on PATH', () => {

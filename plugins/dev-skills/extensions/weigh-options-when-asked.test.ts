@@ -18,14 +18,14 @@ const session = (kind = 'main') => {
   };
 };
 
-const injectsTheSkill = (prompt: string): boolean => {
+const pointsToTheSkill = (prompt: string): boolean => {
   const s = session();
   s.builder(prompt);
-  return /<system-reminder>[\s\S]*# Weighing options[\s\S]*<\/system-reminder>/.test(JSON.stringify(s.request()?.messages.at(-1)));
+  return /<system-reminder>[\s\S]*skill:\/\/weighing-options[\s\S]*<\/system-reminder>/.test(JSON.stringify(s.request()?.messages.at(-1)));
 };
 
 describe('weighOptionsWhenAsked', () => {
-  it('puts the skill text after the request when the builder asks for a judgement', () => {
+  it('points to the skill after the request when the builder asks for a judgement', () => {
     for (const prompt of [
       'do you think the aria-current checks should be a custom expectation?',
       'should we split the file?',
@@ -33,12 +33,12 @@ describe('weighOptionsWhenAsked', () => {
       'is it worth a scenario?',
       'what would you do here?',
     ])
-      assert.equal(injectsTheSkill(prompt), true, prompt);
+      assert.equal(pointsToTheSkill(prompt), true, prompt);
   });
 
   it('stays out of a message that asks for a fact or gives an instruction', () => {
     for (const prompt of ['what does the weighing options description say?', 'run the tests', 'why did it stop?', "let's try it"])
-      assert.equal(injectsTheSkill(prompt), false, prompt);
+      assert.equal(pointsToTheSkill(prompt), false, prompt);
   });
 
   it('leaves what came before byte-identical for the cache', () => {
@@ -47,7 +47,7 @@ describe('weighOptionsWhenAsked', () => {
     assert.deepEqual(s.request()?.messages.slice(0, s.messages.length), s.messages);
   });
 
-  it('keeps the skill on every request of the turn and drops it on the next message', () => {
+  it('keeps the pointer on every request of the turn and drops it on the next message', () => {
     const s = session();
     s.builder('should we keep it?');
     assert.notEqual(s.request(), undefined);
@@ -57,7 +57,7 @@ describe('weighOptionsWhenAsked', () => {
   });
 
   it('reads past a reminder appended to the message', () => {
-    assert.equal(injectsTheSkill('run it\n<system-reminder>should we capture this?</system-reminder>'), false);
+    assert.equal(pointsToTheSkill('run it\n<system-reminder>should we capture this?</system-reminder>'), false);
   });
 
   it('leaves a subagent alone', () => {

@@ -33,13 +33,14 @@ transcripts on this machine. The transcripts and everything extracted from them 
 ### [dev-skills](./plugins/dev-skills)
 A plugin of development rules and skills.
 
-Rules load into every omp session. A repo replaces one with a file of the same name in its own
-`.omp/rules/`. Claude Code doesn't load them, so a session there follows
+Most rules load in full into every omp session. `comments` loads as one line and is read when needed, and
+`comments-tripwire` fires on an edit. A repo replaces a rule with a file of the same name in its own `.omp/rules/`.
+Claude Code doesn't load them, so a session there follows
 [`claude-code.md`](./plugins/dev-skills/claude-code.md), which says what to read and which reviews to run.
 
 - [`assertions`](./plugins/dev-skills/rules/assertions.md) — a claim is checked against the thing it is about, not
-  a stand-in for it, before it is written down
-- [`writing`](./plugins/dev-skills/rules/writing.md) — directness, concision and stated assumptions in anything
+  a stand-in for it, before it is written down, and a guess is marked as one
+- [`writing`](./plugins/dev-skills/rules/writing.md) — directness, concision and plain words in anything
   written
 - [`working-with-the-user`](./plugins/dev-skills/rules/working-with-the-user.md) — presenting decisions, waiting
   for answers, handling corrections, and saying how to check handed-over work; main session only
@@ -49,14 +50,15 @@ Rules load into every omp session. A repo replaces one with a file of the same n
 - [`comments-tripwire`](./plugins/dev-skills/rules/comments-tripwire.md) — interrupts an edit that adds a comment
   without an allowed prefix and points the agent at `comments`
 - [`start-from-what-exists`](./plugins/dev-skills/rules/start-from-what-exists.md) — find what already covers a
-  test, doc, helper or rule, and add only the difference
+  test, doc, helper or rule and add only the difference, with nothing that wasn't asked for
 - [`rules-in-tension`](./plugins/dev-skills/rules/rules-in-tension.md) — when two rules point different ways,
   follow what each is for, and say which gave way
 - [`leave-it-better`](./plugins/dev-skills/rules/leave-it-better.md) — fix and tidy the code being worked in, skip
   what hardly anyone would hit, and say what was done
 
 `comments`' prefix list is repeated in `comments-tripwire`'s pattern and in the comment checks of repos that adopt
-it. The tripwire accepts any directive or link a project might use, so a repo's check may be stricter; a prefix
+it. The tripwire checks only how a comment starts and knows only the tool directives its pattern names, so a repo's
+check may differ; a prefix
 added to or dropped from `comments` changes the tripwire and those checks too.
 
 Skills load when a task calls for them:
@@ -100,6 +102,8 @@ Extensions run in every omp session, declared in the plugin's [`package.json`](.
 
 - [`lessons`](./plugins/dev-skills/extensions/lessons.ts) — reminds the main session to capture an incident before it
   replies, and says at session start when incidents are waiting to be assessed. The record stays on the machine
+- [`weigh-options-when-asked`](./plugins/dev-skills/extensions/weigh-options-when-asked.ts) — when the builder asks
+  for a judgement, points the main session at `weighing-options`
 - [`refuse-a-skipped-check`](./plugins/dev-skills/extensions/refuse-a-skipped-check.ts) — refuses a commit that
   skips or lacks the pre-commit hook, a push that skips the pre-push hook, and a push, commit or check task piped
   into another command, which hides its exit status. Which pushes a repo accepts is its own pre-push hook's call.
@@ -156,8 +160,8 @@ A plugin for a checkout that holds one change.
 The plugins are published from this repo's marketplace
 ([`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json)).
 
-`./do setup` installs Ponytail, dev-skills and dev-worktree into omp, or, where they are installed, refreshes their
-marketplaces and upgrades whichever is behind. `./do` alone lists the tasks. Without a clone:
+`./do setup` installs dev-skills and dev-worktree into omp, or, where they are installed, refreshes their
+marketplace and upgrades whichever is behind. `./do` alone lists the tasks. Without a clone:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/yearofthedan/snippets/main/scripts/setup | sh
