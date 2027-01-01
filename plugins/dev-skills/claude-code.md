@@ -23,8 +23,8 @@ Before creating or restructuring a doc page, also read [`writing-docs`](skills/w
 Do this before commits go to `main` by any route, and before you open or update a pull request.
 
 1. Commit the change, then start a subagent to review it. Have it read this page and follow
-   [`agents/prose-reviewer.md`](agents/prose-reviewer.md). Give it the commit range and the repository's directory, and
-   don't tell it what to look for.
+   [`agents/prose-reviewer.md`](agents/prose-reviewer.md). Give it the commit range and the repository's directory, have
+   it judge the commit messages too, and don't tell it what to look for.
 2. If the range changes a `warp.yaml`, start a second subagent the same way, on
    [`agents/warp-reviewer.md`](agents/warp-reviewer.md).
 3. Fix what matters, then push. Tell the user what `warp-reviewer` refused and what you did about it. Each rule it
