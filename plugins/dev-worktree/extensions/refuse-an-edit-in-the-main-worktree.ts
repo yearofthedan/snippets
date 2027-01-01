@@ -53,7 +53,7 @@ const editedInPlace = (
   return scripted ? files : files.slice(1);
 };
 
-/* simplified: `sd`, `sed -i` and `perl -i` are the in-place editors read; `sd` flags that take a value (`-f`), `awk -i inplace`, `cp`, `mv` and `rm` are not. */
+/* simplified: `sd`, `sed -i` and `perl -i` are the in-place editors read; `sd` flags that take a value (`-f`), `awk -i inplace`, `cp`, `mv` and `rm` are not; upgrade when a session is seen to change a file in the main worktree with one of the unread commands. */
 const filesWritten = (words: string[]): string[] => {
   switch (words[0]?.split('/').pop()) {
     case 'tee':
