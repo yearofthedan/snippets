@@ -17,4 +17,4 @@ Push from the block's worktree with `git push origin HEAD:main`. If the push is 
 
 ## Finish
 
-Once the verifier's report is clean, tell the builder the change is on `main`.
+Once no verifier finding is left to fix, tell the builder the change is on `main`.

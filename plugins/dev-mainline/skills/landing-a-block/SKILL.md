@@ -17,4 +17,4 @@ A block lands when its commits are on that branch and the project's check passes
 
 ## Finish
 
-Once the verifier's report is clean, call `integrate` with `done`. It waits until the change ships, and then this session ends. A failure comes back as its result: fix it in a new commit, run the check, and call `integrate` with `done` again. When it sends nothing, tell the builder the change is ready to ship from this branch.
+Once no verifier finding is left to fix, call `integrate` with `done`. It waits until the change ships, and then this session ends. A failure comes back as its result: fix it in a new commit, run the check, and call `integrate` with `done` again. When it sends nothing, tell the builder the change is ready to ship from this branch.
