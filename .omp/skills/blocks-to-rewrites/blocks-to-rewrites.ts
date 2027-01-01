@@ -236,7 +236,7 @@ export const blocksIn = (text: string, session: string): { rows: Row[]; other: M
   let turn = 0;
   let user = 0;
   let cwd = '';
-  // simplified: file order stands in for the parentId chain, so a branched session mixes its branches; upgrade when one matters.
+  // simplified: file order stands in for the parentId chain, so a branched session mixes its branches; upgrade when a report shows calls from two branches of a session mixed.
   for (const line of text.split('\n')) {
     if (line === '') continue;
     let record: SessionRecord;
