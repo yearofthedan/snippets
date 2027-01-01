@@ -52,6 +52,8 @@ Rules load into every omp session. A repo replaces one with a file of the same n
   test, doc, helper or rule, and add only the difference
 - [`rules-in-tension`](./plugins/dev-skills/rules/rules-in-tension.md) — when two rules point different ways,
   follow what each is for, and say which gave way
+- [`leave-it-better`](./plugins/dev-skills/rules/leave-it-better.md) — fix and tidy the code being worked in, skip
+  what hardly anyone would hit, and say what was done
 
 `comments`' prefix list is repeated in `comments-tripwire`'s pattern and in the comment checks of repos that adopt
 it. The tripwire accepts any directive or link a project might use, so a repo's check may be stricter; a prefix
@@ -86,7 +88,7 @@ Agents the plugin supplies for the task tool:
 - [`execution-agent`](./plugins/dev-skills/agents/execution-agent.md) — builds one block of an `implement` plan,
   test first, in the directory its dispatch names, and commits it
 - [`block-reviewer`](./plugins/dev-skills/agents/block-reviewer.md) — reviews one block of an `implement` plan for
-  bugs it introduces, whether it builds what its steps promised, and its shape
+  bugs in the code it works in, whether it builds what its steps promised, and its shape
 - [`prose-reviewer`](./plugins/dev-skills/agents/prose-reviewer.md) — reviews the prose a git range adds or changes, and the doc sections it
   touches, and returns cuts and rewrites
 - [`warp-reviewer`](./plugins/dev-skills/agents/warp-reviewer.md) — judges a change to `warp.yaml`, as a draft or a

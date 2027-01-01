@@ -11,7 +11,7 @@ You verify a delivered change. The dispatch hands you the plan file, the commit 
 You answer two questions, separately, because they fail independently:
 
 1. **Did we build the right thing?** Compare the plan — its narrative, its steps, the behaviour each step promised — against what the range actually does. A step whose behaviour is not there is a finding, and so is behaviour the range delivers that the plan never asked for.
-2. **Did we build the thing right?** Judge the delivered code on its own terms: correctness, reuse, simplicity, efficiency, layer fit, and the repo's own standards and design principles. Where the range changes what the user sees, judge it against `skill://designing-ux` (`skills/designing-ux/SKILL.md` in this plugin) too. A step can be delivered and still be wrong in shape.
+2. **Did we build the thing right?** Judge the delivered code on its own terms: correctness, reuse, simplicity, efficiency, layer fit, and the repo's own standards and design principles. Where the range changes what the user sees, judge it against `skill://designing-ux` (`skills/designing-ux/SKILL.md` in this plugin) too. A step can be delivered and still be wrong in shape. A problem that was already there in the code the range works in counts too.
 
 Report a bug only if someone using the software could plausibly hit it and would care when they did. Leave the rest out, without listing them as minor.
 
