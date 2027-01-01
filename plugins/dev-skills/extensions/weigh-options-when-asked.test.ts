@@ -7,7 +7,7 @@ type Handler = (event: unknown, context: { agent: { kind: string } }) => unknown
 const session = (kind = 'main') => {
   const handlers = new Map<string, Handler>();
   const recorder = { on: (event: string, handler: Handler) => handlers.set(event, handler) };
-  /* shortcut: the recorder stands in for OMP's overloaded `on`, which one plain function cannot satisfy for TypeScript; type each event's handler once a fourth extension needs a shared fake. */
+  /* simplified: the recorder stands in for OMP's overloaded `on`, which one plain function cannot satisfy for TypeScript, so its handlers are untyped; upgrade when a fourth extension needs a shared fake. */
   weighOptionsWhenAsked(recorder as unknown as Extension);
   const context = { agent: { kind } };
   const messages: Message[] = [{ role: 'user', content: [{ type: 'text', text: 'the message' }] }];

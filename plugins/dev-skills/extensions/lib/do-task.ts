@@ -10,6 +10,6 @@ export const executable = (path: string): boolean => {
   }
 };
 
-/* shortcut: reads the `./do` wrapper and `scripts/<task>` layout; read another layout when a repo with a different task runner adopts these hooks. */
+/* simplified: reads the `./do` wrapper and `scripts/<task>` layout; upgrade when a repo with a different task runner adopts these hooks. */
 export const hasDoTask = (root: string, task: string): boolean =>
   executable(join(root, 'do')) && executable(join(root, 'scripts', task));

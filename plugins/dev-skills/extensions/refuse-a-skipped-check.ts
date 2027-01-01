@@ -42,8 +42,8 @@ const COMMIT_OPTIONS_THAT_TAKE_A_VALUE: Record<string, true> = {
 const COMMIT_SHORT_OPTIONS_THAT_TAKE_A_VALUE = 'mFCct';
 const COMMIT_SHORT_OPTIONS_WITH_AN_ATTACHED_VALUE = 'uS';
 
-/* shortcut: reads the flag alone; a hook path changed by `git config`, `--config-env` or `GIT_CONFIG_*`
-   passes, until an agent is seen to reach for one. */
+/* simplified: reads the flag alone; a hook path changed by `git config`, `--config-env` or `GIT_CONFIG_*`
+   passes; upgrade when an agent is seen to reach for one. */
 const commitRefusal = (args: string[], skip: string): string | undefined => {
   for (let index = 0; index < args.length; index += 1) {
     const word = args[index] ?? '';
@@ -116,7 +116,7 @@ const hooklessRefusal = (cwd: string, check: string): string | undefined => {
   return `This worktree has no pre-commit hook git can run (\`${hook}\`), so the commit would land without ${check}. ${how}`;
 };
 
-/* shortcut: only `git push`, `git commit`, `./do`, `tsc` and `vp` are watched when piped; a check run behind `pnpm exec` or `npx` passes; watch those once a session is seen to hide a failure that way. */
+/* simplified: only `git push`, `git commit`, `./do`, `tsc` and `vp` are watched when piped; a check run behind `pnpm exec` or `npx` passes; upgrade when a session is seen to hide a failure that way. */
 const PIPED_SUBCOMMANDS: Record<string, true> = { push: true, commit: true };
 const PIPED_PROGRAMS: Record<string, true> = { do: true, tsc: true, vp: true };
 

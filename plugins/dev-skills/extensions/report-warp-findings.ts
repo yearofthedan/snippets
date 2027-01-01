@@ -38,7 +38,7 @@ const reported = (text: string): Result => {
   return typeof said === 'string' && said !== '' ? { additionalContext: said } : undefined;
 };
 
-/* shortcut: only a tool that writes one file is watched, so what a shell command or an eval cell writes arrives after the next edit; watch those too if a run is ever seen to slip by. */
+/* simplified: only a tool that writes one file is watched, so what a shell command or an eval cell writes arrives after the next edit; upgrade when a run is seen to slip by. */
 export default function reportWarpFindings(pi: Extension): void {
   pi.on('tool_result', (event, context) => {
     if (event.isError || !Object.hasOwn(WRITES, event.toolName)) return undefined;

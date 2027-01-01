@@ -86,7 +86,7 @@ const carriesAll = (want: string[], test: (words: string[]) => boolean) => (next
   want.length > 0 && runs(next, (words) => test(words) && want.every((w) => words.includes(w)));
 
 const MANAGERS = ['pnpm', 'npm', 'yarn', 'bun', 'npx', 'pnpx'];
-// shortcut: a flag before the subcommand (pnpm -C dir add x) is read as the subcommand; upgrade when one shows in a report.
+// simplified: a flag before the subcommand (pnpm -C dir add x) is read as the subcommand; upgrade when one shows in a report.
 const packagesOf = (blocked: Call): string[] => {
   const words = wordsOf(blocked, (w) => MANAGERS.includes(base(w[0])));
   return after(words, words.find((w, i) => i > 0 && !w.startsWith('-')) ?? '');
@@ -177,7 +177,7 @@ export const RULES: Rule[] = [
   { ext: 'ask-before-an-architecture-change', reason: /is the app’s own shape, and this session has nobody to ask/ },
 ];
 
-// shortcut: assumes worktrees sit under ~/Projects or beside the main one (../name); upgrade when a project keeps them elsewhere.
+// simplified: assumes worktrees sit under ~/Projects or beside the main one (../name); upgrade when a project keeps them elsewhere.
 const tree = (command: string): string =>
   command
     .replace(/(?:\/Users|\/home)\/[^/\s'"]+\/Projects\/[^/\s'"]+|~\/Projects\/[^/\s'"]+|\.\.\/[^/\s'"]+/g, '<tree>')
@@ -236,7 +236,7 @@ export const blocksIn = (text: string, session: string): { rows: Row[]; other: M
   let turn = 0;
   let user = 0;
   let cwd = '';
-  // shortcut: file order stands in for the parentId chain, so a branched session mixes its branches; upgrade when one matters.
+  // simplified: file order stands in for the parentId chain, so a branched session mixes its branches; upgrade when one matters.
   for (const line of text.split('\n')) {
     if (line === '') continue;
     let record: SessionRecord;
@@ -325,7 +325,7 @@ export const blocksIn = (text: string, session: string): { rows: Row[]; other: M
 
 const LEADING_CD = /^\s*cd\s+("[^"]+"|'[^']+'|[^\s;&|]+)\s*(?:&&|;)\s*([\s\S]+)$/;
 
-// shortcut: only a leading `cd` is followed, and git state at the time is not rebuilt, so a directory that exists today stands in for the one then; upgrade when a report shows a later `cd` or a changed repo.
+// simplified: only a leading `cd` is followed, and git state at the time is not rebuilt, so a directory that exists today stands in for the one then; upgrade when a report shows a later `cd` or a changed repo.
 export const settle = async (row: Row): Promise<Row> => {
   const today = TODAY[row.ext];
   if (!today || row.cwd === '') return row;

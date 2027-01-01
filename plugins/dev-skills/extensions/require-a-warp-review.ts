@@ -121,9 +121,9 @@ const textOf = ({ content }: Message): string =>
 
 const block = (reason: string): Block => ({ block: true, reason });
 
-/* shortcut: a warp.yaml changed by an eval cell, a script, an lsp code action, a shell command the gate doesn't know
+/* simplified: a warp.yaml changed by an eval cell, a script, an lsp code action, a shell command the gate doesn't know
    (such as `git apply` or `rm`), a rename of a folder that holds it, or a write to another host over ssh:// isn't seen;
-   gate one of those once a session is seen to change a warp.yaml that way. */
+   upgrade when a session is seen to change a warp.yaml that way. */
 export default function requireAWarpReview(pi: Extension): void {
   pi.on('tool_call', async ({ toolName, input }, context) => {
     const cwd = callDirectory(input, context.cwd);

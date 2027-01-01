@@ -1,6 +1,6 @@
 ---
 description: Fires when an edit adds a comment, to check it against the comments rule
-condition: '(?m)(^|\s)(//|/\*+)\s*(?!shortcut: |workaround: |help: |@ts-expect-error|@type|oxlint-disable|eslint-disable)\S|(^|\s)#\s+(?!shortcut: |workaround: |help: |shellcheck |yaml-language-server: |renovate: |syntax=)\S'
+condition: '(?m)(^|\s)(//|/\*+)\s*(?!simplified: |workaround: |help: |@ts-expect-error|@type|oxlint-disable|eslint-disable)\S|(^|\s)#\s+(?!simplified: |workaround: |help: |shellcheck |yaml-language-server: |renovate: |syntax=)\S'
 scope: tool:edit, tool:write
 globs: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", "**/*.cjs", "**/*.css", "**/*.sh", "**/*.py", "**/*.yml", "**/*.yaml", "**/*.toml", "**/*.jsonc", "**/Dockerfile", "**/Containerfile", "**/do", "**/scripts/*"]
 ---

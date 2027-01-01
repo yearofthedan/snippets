@@ -7,7 +7,7 @@ export type Extension = {
 };
 
 const REMINDERS = /<system-reminder>[\s\S]*?<\/system-reminder>/g;
-/* shortcut: a judgement asked in other words ("thoughts on X?", "A or B?") is not caught; widen the pattern once a session is seen to recommend on such a question without the skill. */
+/* simplified: a judgement asked in other words ("thoughts on X?", "A or B?") is not caught; upgrade when a session is seen to recommend on such a question without the skill. */
 const ASKS_FOR_A_JUDGEMENT =
   /\b(do you think|what do you think|should (we|i)|which (one |option )?(is|would be|do you) |(is|would) it (be )?(worth|better)|would you (recommend|go|pick|choose)|do you recommend|what would you)/i;
 

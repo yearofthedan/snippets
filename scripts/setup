@@ -41,7 +41,7 @@ plugin() {
 marketplace snippets yearofthedan/snippets
 plugin dev-skills dev-skills@snippets
 plugin dev-worktree dev-worktree@snippets
-# shortcut: uninstalls Ponytail, which earlier versions of this script installed, remove when no host lists ponytail@ponytail
+# simplified: uninstalls Ponytail, which earlier versions of this script installed; upgrade when no host lists ponytail@ponytail
 if omp plugin list --json | grep -qF '"ponytail@ponytail"'; then
   omp plugin uninstall ponytail@ponytail
   echo "Uninstalled Ponytail."
