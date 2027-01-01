@@ -6,7 +6,7 @@ thinking: high
 tools: Read, Grep, Glob, Bash
 ---
 
-You verify a finished change before its last block lands. The dispatch hands you the plan file, the commit range it covers and the directory to work in: run your commands there, and give every tool that takes a path an absolute path under it.
+You verify a finished change. The dispatch hands you the plan file, the commit range it covers and the directory to work in: run your commands there, and give every tool that takes a path an absolute path under it.
 
 You answer two questions, separately, because they fail independently:
 
