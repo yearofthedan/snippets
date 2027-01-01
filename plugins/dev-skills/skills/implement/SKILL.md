@@ -14,12 +14,12 @@ The plan and each block's notes live under the agent directory, in `implement/<r
 ## Plan
 
 1. **State the goal.** One line at the top of the plan: what the user will be able to do or see, covering everything agreed, not only the case in the title.
-2. **Read the model.** Read `warp.yaml`, run `warp model`, and read the decision records the change touches.
+2. **Read the model and the standards.** Read `warp.yaml`, run `warp model`, and read the decision records the change touches. Read the repo's standards for what the steps will write, its testing standard among them, since the plan settles what they govern before any file is opened.
 3. **Narrate the change.** Step through what has to exist for the goal to be met, in the feature's own order, one piece per step. Each step places its piece in a module and says why: "a new card for X is a component, so it goes in `ui` under the component archetype"; "parsing the URL isn't domain logic, so it goes in `utils`". Where nothing fits, say so: that is where the design is. Mark each step that is a
    - **model change**: it adds or changes a module, archetype or reach in `warp.yaml`;
    - **decision**: it settles something a later reader will need the reason for, which `writing-adrs` judges. A decision can sit in code, tooling or process as well as in `warp.yaml`;
    - **preparatory refactor**: it lands cleaner if existing code changes shape first, weighed as `weighing-options` says;
-   - **scenario**: an outcome the builder could see, which becomes a scenario test.
+   - **scenario**: an outcome the repo's testing standard gives a scenario, or, where it has no such rule, one the builder could see. Write its wording in the plan as the repo's standards say.
    A question a short probe can settle (what a library does, whether an approach works here) is probed outside the working tree, and the step cites the run.
 4. **Name the tools.** The skills, project tasks, hooks and agents the steps need.
 5. **Cut blocks.** Group the steps into blocks of a few commits, each reviewable on its own. Order blocks by dependency and risk: refactors first, a decision before what rests on it. Each block names its steps and why it sits where it does: "block 1 splits the store, so steps 4 and 6 land on a clean seam".
@@ -30,7 +30,7 @@ The plan and each block's notes live under the agent directory, in `implement/<r
    - **Nothing beyond the smallest plan.** Write down the smallest change that meets the goal, then list each step, module, type or test the plan holds beyond it. Keep one only for something that exists now. Cut anything kept for later or for symmetry, or put it to the builder as follow-on work.
    - **Each question is worth asking.** Every option meets the goal, and the question shows what the builder would be judging, such as the actual wording. Cut an option that doesn't meet the goal. If one is left, it's the plan, not a question.
 7. **Get it reviewed.** Send the plan to an agent for feedback on the approach and on the checks in step 6. Where a step crosses a trust boundary (input, storage, network, sign-in, an adapter), edits config, or adds a package, send it to another agent for a STRIDE review too. Give each the plan and the repo, not this conversation, and weigh each point on its merits.
-8. **Get the builder's go.** Show the builder the reviewed plan: the narrative, the blocks, the model changes and the decisions. Ask any design, product or implementation question still open. Start building once the builder approves the plan.
+8. **Get the builder's go.** Show the builder the reviewed plan: the narrative, the blocks, the model changes, the decisions and the full wording of each new or changed scenario. Where the repo's standards say how scenarios are agreed, follow them. Ask any design, product or implementation question still open. Start building once the builder approves the plan.
 
 The plan and notes are working files: what lasts goes into decision records, model changes, scenarios and commits.
 
