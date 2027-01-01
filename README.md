@@ -95,7 +95,7 @@ Agents the plugin supplies for the task tool:
 - [`warp-reviewer`](./plugins/dev-skills/agents/warp-reviewer.md) — judges a change to `warp.yaml`, as a draft or a
   git range, and allows it or refuses it with a better shape
 - [`verifier`](./plugins/dev-skills/agents/verifier.md) — checks a finished change against the plan it was built
-  from, once the last block has landed
+  from, before its last block lands
 
 Extensions run in every omp session, declared in the plugin's [`package.json`](./plugins/dev-skills/package.json):
 
