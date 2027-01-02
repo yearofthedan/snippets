@@ -24,7 +24,9 @@ For each step in the block, in order (or each review finding, when the dispatch 
 1. Write its test where the step says. Run it and see it fail for the right reason, or pass where the plan marks it as a case that already works. Write an assertion's expected value as a literal in the test.
 2. Find every place that still holds what the change replaces, and fix each one; list each out-of-date doc page in your notes instead.
 3. Write the least code that passes, following the surrounding patterns.
-4. Run the project's check and, when it passes, commit with a one-line subject that names the block and passes the repo's hooks. The main session squashes these commits.
+4. Run the step's test and the existing tests of the code it changed and, when they pass, commit with a one-line subject that names the block and passes the repo's hooks. The main session squashes these commits.
+
+After the last step or finding, run the project's check. Where it fails, fix the cause, run it again until it passes, and commit.
 
 ## Notes
 
