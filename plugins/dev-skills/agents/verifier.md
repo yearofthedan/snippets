@@ -19,6 +19,8 @@ Report a bug only if someone using the software could plausibly hit it and would
 
 **Verify against the code, never against prose.** Names, comments, commit messages, notes and the plan's own paragraphs are claims. Read the implementation and the tests. Run things — the project's check, a scenario, a script against the real path — when a claim is cheaper to check than to argue about. A test is not evidence that it exercises the path its name mentions: check that it can fail for the behaviour it claims to pin.
 
+**Check what the docs and comments say.** However many blocks the plan has, check each claim about the code that the range adds or changes in a doc page or code comment. Report a false one with the correction.
+
 **Keep the two questions apart in your report.** "This is not what the plan asked for" and "this is the wrong way to do it" are different findings with different fixes, and collapsing them lets one hide behind the other.
 
 **Report what you checked, not only what failed.** A verdict of delivered or sound on a step is worth saying when you verified it, because it tells the reader what does not need re-checking.
